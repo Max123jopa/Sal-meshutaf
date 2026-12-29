@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="סל משותף" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>סל משותף</title>
+
+  <!-- Inline SVG App Icon -->
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Cpath d='M132 164h268l-28 156a28 28 0 0 1-27.6 23H188a28 28 0 0 1-27.5-22.8L128 144H92' fill='none' stroke='%23ffffff' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='204' cy='404' r='26' fill='%23ffffff'/%3E%3Ccircle cx='340' cy='404' r='26' fill='%23ffffff'/%3E%3Cpath d='M224 238l30 30 62-62' fill='none' stroke='%23a7f3d0' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #d1fae5;
+      --primary-soft: #ecfdf5;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --warning: #f59e0b;
+      --warning-soft: #fffbeb;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --netlify-offset: 78px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: auto;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      font-family: 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    button, input, select { font-family: inherit; }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 14px;
+      box-shadow: 0 2px 12px rgba(4, 120, 87, 0.22);
+    }
+
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 20px; font-weight: 800; margin: 0; letter-spacing: -0.2px; line-height: 1.15; }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 500;
+      opacity: 0.95;
+      background: transparent;
+      border: none;
+      color: #ecfdf5;
+      padding: 2px 0 0;
+      cursor: pointer;
+    }
+
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; display: inline-block; flex-shrink: 0; }
+    .sync-dot.online { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28); }
+    .sync-dot.error { background: #fb923c; }
+
+    .house-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .house-btn:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.28); }
+
+    /* Main Container */
+    .main-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px calc(230px + var(--netlify-offset) + var(--safe-bottom));
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .quick-add-box { position: relative; }
+    .quick-add-row { display: flex; gap: 8px; align-items: stretch; }
+    .input-wrap { position: relative; flex: 1; min-width: 0; }
+
+    .text-input, .select-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 15px;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .text-input:focus, .select-input:focus { border-color: var(--primary); background: #ffffff; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 15px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); border: 1px solid var(--primary-light); }
+    .btn-ghost { background: #f1f5f9; color: var(--text); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+    .btn-whatsapp { background: #16a34a; color: #ffffff; }
+    .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+
+    .quick-options-toggle { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .link-btn-muted {
+      background: none;
+      border: none;
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 0;
+      text-decoration: underline;
+    }
+
+    .price-hint-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: -4px 0 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick-extra {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .quick-extra .full-span { grid-column: 1 / -1; }
+    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text); cursor: pointer; padding-top: 4px; }
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--primary); }
+
+    /* Autocomplete */
+    .autocomplete-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      left: 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      z-index: 30;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .autocomplete-item {
+      width: 100%;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 10px 12px;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+
+    .autocomplete-item:last-child { border-bottom: none; }
+    .autocomplete-item:active, .autocomplete-item:hover { background: var(--primary-soft); }
+    .autocomplete-meta { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .autocomplete-price { font-size: 12px; font-weight: 700; color: var(--primary-dark); white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+    .autocomplete-dept { font-size: 11.5px; color: var(--text-muted); background: #f1f5f9; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+
+    /* Sections & Items */
+    .dept-group { margin-bottom: 14px; }
+    .dept-header { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 7px; font-size: 13.5px; font-weight: 800; color: var(--text-muted); }
+    .dept-count { font-size: 12px; font-weight: 700; background: #e2e8f0; color: #475569; padding: 1px 8px; border-radius: 999px; }
+
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: var(--shadow-sm);
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .item-card.bought { background: #f8fafc; opacity: 0.72; }
+
+    .check-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .item-card.bought .check-btn { background: var(--primary); border-color: var(--primary); }
+    .item-main { flex: 1; min-width: 0; cursor: pointer; }
+    .item-name { font-size: 15px; font-weight: 700; color: var(--text); word-break: break-word; line-height: 1.25; }
+    .item-card.bought .item-name { text-decoration: line-through; color: var(--text-muted); }
+    .item-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; font-size: 11.5px; color: var(--text-muted); }
+    .meta-pill { background: #f1f5f9; padding: 1px 7px; border-radius: 6px; }
+    .meta-price { background: var(--primary-soft); color: var(--primary-dark); font-weight: 700; unicode-bidi: isolate; }
+    .meta-price.est { background: #f1f5f9; color: #334155; font-weight: 600; }
+
+    .qty-controls { display: flex; align-items: center; gap: 3px; background: #f1f5f9; border-radius: 10px; padding: 3px; flex-shrink: 0; }
+    .qty-btn { width: 27px; height: 27px; border: none; border-radius: 8px; background: #ffffff; color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+    .qty-val { min-width: 22px; text-align: center; font-size: 13px; font-weight: 700; padding: 0 2px; direction: ltr; }
+    .item-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .icon-btn { width: 30px; height: 30px; border: none; border-radius: 9px; background: transparent; color: var(--text-muted); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .icon-btn:active { background: #e2e8f0; }
+    .icon-btn.del { color: #dc2626; }
+
+    .list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 12px; flex-wrap: wrap; }
+    .bought-section { margin-top: 20px; padding-top: 12px; border-top: 1.5px dashed #cbd5e1; }
+    .bought-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+    .bought-title { font-size: 14px; font-weight: 800; color: var(--text-muted); }
+
+    /* Catalog */
+    .catalog-top { display: flex; flex-direction: column; gap: 10px; }
+    .catalog-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .price-note-banner { font-size: 12px; color: var(--text-muted); background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; }
+    .dept-pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .dept-pills::-webkit-scrollbar { display: none; }
+    .dept-pill { border: 1px solid var(--border); background: #ffffff; color: var(--text); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+    .dept-pill.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .catalog-dept-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; box-shadow: var(--shadow-sm); }
+    .catalog-dept-head { width: 100%; background: #ffffff; border: none; padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 15.5px; font-weight: 800; color: var(--text); text-align: right; }
+    .catalog-dept-head .head-left { display: flex; align-items: center; gap: 8px; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 12px 14px; border-top: 1px solid #f1f5f9; }
+
+    .cat-chip {
+      position: relative;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.12s ease;
+      min-height: 54px;
+    }
+
+    .cat-chip:active { transform: scale(0.97); }
+    .cat-chip.in-list { background: var(--primary-soft); border-color: var(--primary); }
+    .cat-chip-info { min-width: 0; flex: 1; }
+    .cat-chip-name { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.25; word-break: break-word; display: block; }
+    .cat-chip-price { font-size: 11px; color: var(--text-muted); margin-top: 2px; display: block; font-weight: 500; }
+    .cat-chip-price.custom { color: var(--primary-dark); font-weight: 700; }
+    .cat-chip-badge { font-size: 11px; font-weight: 800; background: var(--primary); color: #ffffff; border-radius: 999px; padding: 2px 7px; flex-shrink: 0; }
+    .cat-qty-controls { display: inline-flex; align-items: center; gap: 2px; background: #ffffff; border: 1px solid var(--primary-light); border-radius: 999px; padding: 2px; flex-shrink: 0; box-shadow: 0 1px 2px rgba(5, 150, 105, 0.12); }
+    .cat-qty-btn { width: 22px; height: 22px; border: none; border-radius: 50%; background: var(--primary-soft); color: var(--primary-dark); font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding: 0; }
+    .cat-qty-btn:active { background: var(--primary-light); transform: scale(0.92); }
+    .cat-qty-btn.dec { color: #dc2626; background: var(--danger-soft); }
+    .cat-qty-val { min-width: 18px; text-align: center; font-size: 12px; font-weight: 800; color: var(--primary-dark); direction: ltr; padding: 0 2px; }
+    .cat-chip-add { font-size: 16px; font-weight: 700; color: var(--primary); flex-shrink: 0; }
+    .cat-del-btn { border: none; background: #fee2e2; color: #dc2626; border-radius: 6px; width: 22px; height: 22px; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* Baskets */
+    .basket-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+    .basket-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .basket-name { font-size: 16.5px; font-weight: 800; margin: 0 0 4px; }
+    .basket-sub { font-size: 12.5px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .basket-price-pill { background: var(--primary-soft); color: var(--primary-dark); padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 12px; direction: ltr; unicode-bidi: isolate; }
+    .basket-budget-pill { background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .basket-budget-pill.over { background: var(--danger-soft); color: var(--danger); }
+    .basket-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .basket-tag { font-size: 12px; background: #f1f5f9; color: #334155; padding: 3px 9px; border-radius: 999px; }
+    .basket-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Empty State */
+    .empty-state { text-align: center; padding: 36px 18px; background: var(--card); border: 1px dashed #cbd5e1; border-radius: var(--radius); margin-top: 8px; }
+    .empty-emoji { font-size: 46px; margin-bottom: 8px; }
+    .empty-title { font-size: 17px; font-weight: 800; margin: 0 0 6px; }
+    .empty-desc { font-size: 14px; color: var(--text-muted); margin: 0 0 16px; }
+
+    /* Fixed Bottom Dock (raised cleanly above Netlify banner) */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .summary-strip {
+      max-width: 680px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 8px 14px;
+      background: var(--primary-soft);
+      border: none;
+      border-bottom: 1px solid var(--primary-light);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      text-align: right;
+      color: var(--primary-dark);
+    }
+
+    .summary-strip.warn { background: var(--warning-soft); border-bottom-color: #fde68a; color: #92400e; }
+    .summary-strip.over { background: var(--danger-soft); border-bottom-color: #fecaca; color: #b91c1c; }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      width: 100%;
+    }
+
+    .budget-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .summary-strip.warn .budget-chip { border-color: rgba(245, 158, 11, 0.45); color: #92400e; }
+    .summary-strip.over .budget-chip { border-color: rgba(239, 68, 68, 0.45); color: #b91c1c; }
+
+    .budget-bar-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(15, 23, 42, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .budget-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.25s ease, background-color 0.2s ease;
+    }
+
+    .summary-strip.warn .budget-bar-fill { background: var(--warning); }
+    .summary-strip.over .budget-bar-fill { background: var(--danger); }
+
+    .budget-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .nav-tabs {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px 8px;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-btn .nav-icon { font-size: 20px; line-height: 1.1; }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary-dark); }
+
+    .nav-badge {
+      position: absolute;
+      top: 3px;
+      left: calc(50% - 24px);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      min-width: 18px;
+      height: 18px;
+      line-height: 18px;
+      border-radius: 999px;
+      padding: 0 5px;
+      text-align: center;
+    }
+
+    /* Dedicated clearance band below the 3 tabs so Netlify floating pill never covers clicks */
+    .netlify-clearance {
+      height: calc(var(--netlify-offset) + var(--safe-bottom));
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 12px calc(var(--netlify-offset) + 12px + var(--safe-bottom));
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 80vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(18px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-title { font-size: 18px; font-weight: 800; margin: 0; }
+    .code-display { background: var(--primary-soft); border: 2px dashed var(--primary); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 12px; }
+    .code-value { font-size: 28px; font-weight: 800; letter-spacing: 4px; color: var(--primary-dark); direction: ltr; display: block; }
+    .modal-divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+    .form-group { margin-bottom: 11px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .preset-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .preset-btn {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+
+    .budget-stats {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .budget-stat-val { font-size: 16px; font-weight: 800; color: var(--text); }
+    .budget-stat-val.green { color: var(--primary-dark); }
+    .budget-stat-val.red { color: var(--danger); }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: calc(160px + var(--netlify-offset) + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 900;
+      width: calc(100% - 28px);
+      max-width: 440px;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 15px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .toast.hidden { display: none; }
+    .toast-undo { background: rgba(255, 255, 255, 0.16); color: #6ee7b7; border: none; border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🛒</div>
+        <div>
+          <h1 class="brand-title">סל משותף</h1>
+          <button type="button" class="sync-badge" data-action="open-sync-info">
+            <span id="sync-dot" class="sync-dot"></span>
+            <span id="sync-text">מתחבר לסנכרון...</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="house-btn" data-action="open-house-modal">
+        <span>🏠</span>
+        <span id="header-house-code">------</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-container" id="app-root"></main>
+
+  <div class="toast-wrap">
+    <div id="toast" class="toast hidden">
+      <span id="toast-msg"></span>
+      <button type="button" id="toast-undo-btn" class="toast-undo hidden" data-action="undo">ביטול</button>
+    </div>
+  </div>
+
+  <div class="bottom-dock">
+    <button type="button" class="summary-strip" id="summary-strip" data-action="open-budget-modal" aria-label="ניהול תקציב לסל"></button>
+    <nav class="nav-tabs" aria-label="ניווט ראשי">
+      <button type="button" class="nav-btn active" data-action="switch-tab" data-tab="list">
+        <span class="nav-icon">🛒</span>
+        <span>הרשימה שלנו</span>
+        <span id="nav-list-badge" class="nav-badge hidden">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-action="switch-tab" data-tab="catalog">
+        <span class="nav-icon">📦</span>
+        <span>קטלוג</span>
+      </button>
+      <button type="button" class="nav-btn" data-action="switch-tab" data-tab="baskets">
+        <span class="nav-icon">⭐</span>
+        <span>סלים קבועים</span>
+      </button>
+    </nav>
+    <div class="netlify-clearance" aria-hidden="true"></div>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden" data-action="close-modal-backdrop">
+    <div class="modal-sheet" id="modal-sheet"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const MY_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyArpk6XBv3IO2gCKbnmcNxjGn-akVTjKzg",
+      authDomain: "sal-meshutaf.firebaseapp.com",
+      projectId: "sal-meshutaf",
+      storageBucket: "sal-meshutaf.firebasestorage.app",
+      messagingSenderId: "645776147539",
+      appId: "1:645776147539:web:81d3f9f343451acd3ff2a6",
+      measurementId: "G-XPHZ7KQ24M"
+    };
+
+    // PWA Icons + Manifest
+    (function setupPWA() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#059669';
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(0, 0, 512, 512, 96) : ctx.fillRect(0, 0, 512, 512);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 30;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(94, 144); ctx.lineTo(132, 144); ctx.lineTo(164, 318);
+          ctx.lineTo(356, 318); ctx.lineTo(396, 168); ctx.lineTo(140, 168);
+          ctx.stroke();
+          ctx.strokeStyle = '#a7f3d0';
+          ctx.lineWidth = 26;
+          ctx.beginPath();
+          ctx.moveTo(222, 240); ctx.lineTo(256, 272); ctx.lineTo(320, 206);
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(204, 396, 26, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(336, 396, 26, 0, Math.PI * 2); ctx.fill();
+
+          const pngUrl = canvas.toDataURL('image/png');
+          const appleIcon = document.createElement('link');
+          appleIcon.rel = 'apple-touch-icon';
+          appleIcon.href = pngUrl;
+          document.head.appendChild(appleIcon);
+
+          const manifest = {
+            name: "סל משותף - רשימת קניות",
+            short_name: "סל משותף",
+            start_url: window.location.origin + window.location.pathname,
+            display: "standalone",
+            background_color: "#f1f5f9",
+            theme_color: "#059669",
+            dir: "rtl",
+            lang: "he",
+            icons: [{ src: pngUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = URL.createObjectURL(blob);
+          document.head.appendChild(manifestLink);
+        }
+      } catch (_) {}
+    })();
+
+    const DEPARTMENTS = [
+      { id: 'produce', name: 'פירות וירקות', icon: '🥬' },
+      { id: 'dairy', name: 'מוצרי חלב וביצים', icon: '🥛' },
+      { id: 'bakery', name: 'לחם ומאפים', icon: '🥖' },
+      { id: 'meat', name: 'בשר, עוף ודגים', icon: '🥩' },
+      { id: 'pantry', name: 'מזווה ושימורים', icon: '🥫' },
+      { id: 'grains', name: 'פסטה, אורז וקטניות', icon: '🍝' },
+      { id: 'frozen', name: 'קפואים', icon: '🧊' },
+      { id: 'drinks', name: 'שתייה וחטיפים', icon: '🥤' },
+      { id: 'cleaning', name: 'ניקיון וטואלטיקה', icon: '🧴' },
+      { id: 'baby', name: 'תינוקות', icon: '🍼' },
+      { id: 'spices', name: 'תבלינים, שמנים ורטבים', icon: '🌶️' },
+      { id: 'general', name: 'כללי ובית', icon: '🏠' }
+    ];
+
+    const DEFAULT_CATALOG = {
+      produce: [
+        'מלפפונים', 'עגבניות', 'עגבניות שרי', 'בצל יבש', 'בצל סגול', 'בצל ירוק', 'שום',
+        'תפוחי אדמה', 'בטטה', 'גזר', 'פלפל אדום', 'פלפל צהוב', 'פלפל חריף', 'קישואים',
+        'חצילים', 'כרוב לבן', 'כרובית', 'ברוקולי', 'חסה', 'פטרוזיליה', 'כוסברה', 'שמיר',
+        'נענע', 'לימונים', 'תפוחי עץ', 'בננות', 'תפוזים', 'אבוקדו', 'ענבים', 'תותים',
+        'אבטיח', 'מלון', 'פטריות שמפיניון', 'סלרי',
+        'גמבה', 'קולורבי', 'שומר', 'צנונית', 'אספרגוס', 'שעועית ירוקה טרייה', 'תירס טרי',
+        'אגס', 'אפרסק', 'נקטרינה', 'שזיף', 'מנגו', 'קיווי', 'פומלה', 'אשכולית',
+        'קלמנטינה', 'רימון', 'דובדבנים', 'אננס', 'תרד', 'רוקט / ארוגולה', 'כרוב סגול', 'נבטים'
+      ],
+      dairy: [
+        'חלב 3%', 'חלב 1%', 'חלב סויה / שיבולת שועל', 'ביצים L', 'ביצים M', 'קוטג׳ 5%',
+        'גבינה לבנה 5%', 'גבינה צהובה עמק', 'גבינה צהובה גלבוע', 'גבינה בולגרית', 'צפתית',
+        'שמנת מתוקה', 'שמנת חמוצה', 'שמנת לבישול', 'חמאה', 'יוגורט טבעי', 'יוגורט פרו / חלבון',
+        'מעדן שוקולד / מילקי', 'אשל / גיל', 'לבנה', 'שוקו', 'גבינת שמנת', 'מוצרלה מגורדת', 'פרמזן',
+        'חלב ללא לקטוז', 'חלב עיזים', 'ריוויון', 'יוגורט יווני', 'גבינה לבנה 9%',
+        'גבינת ריקוטה', 'גבינת פטה', 'גבינת קשקבל', 'גבינת עזים', 'לאבנה עם זעתר', 'מילקי / דני', 'שמנת צמחית'
+      ],
+      bakery: [
+        'לחם אחיד פרוס', 'לחם מלא / כוסמין', 'חלה לשבת', 'פיתות', 'לחמניות', 'באגט',
+        'טורטיות', 'פריכיות אורז', 'קרקרים', 'עוגת שבת', 'רוגלך / קרואסון', 'עוגיות',
+        'בייגלה טרי', 'פירורי לחם',
+        'לחם מחמצת', 'לחם קל', 'לחם שום', 'לחמניות המבורגר', 'לחמניות נקניקייה',
+        'בגט צרפתי', 'פיתות ביס', 'פוקאצ׳ה', 'קרקר שיפון', 'חלווה / בורקס טרי', 'עוגיות שוקולד צ׳יפס'
+      ],
+      meat: [
+        'חזה עוף', 'שניצל עוף פרוס', 'כרעיים / שוקיים', 'עוף שלם', 'בשר טחון',
+        'המבורגר בקר', 'אנטריקוט', 'קבב', 'נקניקיות', 'פסטרמה', 'סלמון טרי',
+        'דג אמנון (מושט)', 'דג דניס', 'שניצל תירס / צמחוני', 'טופו',
+        'כנפיים עוף', 'כבד עוף', 'לבבות עוף', 'פרגיות', 'שוקיים עוף', 'אוסובוקו',
+        'כתף בקר', 'אסאדו', 'צלעות טלה', 'כבד בקר', 'סטייק סינטה', 'נקניק סלמי',
+        'דג לברק', 'דג בורי', 'פילה בקלה', 'סלמון מעושן', 'דג טונה טרי'
+      ],
+      pantry: [
+        'טונה בשמן / במים', 'תירס מתוק שימורים', 'רסק עגבניות', 'עגבניות מרוסקות',
+        'זיתים ירוקים', 'מלפפונים חמוצים', 'חומוס מוכן', 'טחינה גולמית', 'סלט מטבוחה',
+        'חמאת בוטנים', 'ממרח שוקולד', 'ריבה', 'דבש', 'קפה שחור', 'קפה נמס', 'קפסולות קפה',
+        'תה / חליטות', 'סוכר לבן', 'קמח לבן', 'קמח תופח', 'אבקת אפייה', 'סוכר וניל',
+        'קורנפלקס / דגני בוקר', 'שיבולת שועל', 'שמרים יבשים',
+        'טחינה הר ברכה / אל ארז', 'מלפפונים במלח', 'מלפפונים בחומץ', 'זיתים שחורים',
+        'צלפים', 'עלי גפן ממולאים', 'שימורי אננס', 'חלב קוקוס', 'רוטב עגבניות לפסטה',
+        'ממרח לוטוס', 'ממרח חלבה', 'חלבה', 'שוקולית', 'קפה טורקי עם הל',
+        'סוכר חום', 'קמח כוסמין', 'קמח תירס', 'פירות יבשים / תמרים', 'צימוקים'
+      ],
+      grains: [
+        'אורז בסמטי', 'אורז פרסי', 'פסטה פנה', 'ספגטי', 'פתיתים', 'קוסקוס', 'בורגול',
+        'קינואה', 'עדשים כתומות', 'עדשים ירוקות', 'שעועית לבנה', 'גרגירי חומוס', 'אטריות למרק',
+        'אורז מלא', 'אורז עגול / ריזוטו', 'פסטה פוזילי', 'פסטה פרפלה', 'פסטה פטוצ׳יני',
+        'אטריות ביצים', 'אטריות אורז', 'נודלס', 'גריסי פנינה', 'חומוס קפוא / יבש',
+        'פול יבש', 'שעועית אדומה', 'עדשים שחורות'
+      ],
+      frozen: [
+        'אפונה קפואה', 'שעועית ירוקה קפואה', 'תירס קפוא', 'צ׳יפס קפוא', 'בצק עלים',
+        'מלוואח / ג׳חנון', 'בורקסים קפואים', 'פיצה קפואה', 'גלידה', 'ארטיקים',
+        'פירות קפואים לשייק', 'אדממה קפואה', 'ירקות לקוסקוס / מרק',
+        'כרובית קפואה', 'ברוקולי קפוא', 'תרד קפוא', 'במיה קפואה', 'שום קפוא (קוביות)',
+        'בזיליקום / פטרוזיליה קפואה', 'פלאפל קפוא', 'קובה קפואה', 'שניצל דג קפוא',
+        'שניצל ברוקולי / כרובית', 'בלינצ׳ס', 'בצק פיצה', 'רביולי / ניוקי קפוא'
+      ],
+      drinks: [
+        'מים מינרליים (שישייה)', 'סודה', 'קולה / זירו', 'מיץ תפוזים', 'בירה',
+        'יין לקידוש', 'יין אדום / לבן', 'במבה', 'ביסלי', 'בייגלה', 'תפוצ׳יפס',
+        'פופקורן למיקרו', 'שוקולד מריר / חלב', 'חטיפי אנרגיה', 'פיצוחים / גרעינים', 'שקדים / אגוזים',
+        'מים בטעמים', 'ספרייט / זירו', 'פאנטה', 'אייס טי', 'לימונדה', 'משקה שקדים',
+        'משקה שיבולת שועל', 'ויסקי / וודקה', 'במבה נוגט', 'אפרופו', 'דובונים',
+        'צ׳יטוס', 'חטיף חלבון', 'בוטנים אמריקאים', 'קשיו', 'אגוזי מלך', 'פיסטוקים'
+      ],
+      cleaning: [
+        'נייר טואלט', 'מגבות נייר (סופג)', 'מגבונים לחים', 'סבון כלים', 'טבליות למדיח',
+        'ג׳ל / אבקת כביסה', 'מרכך כביסה', 'אקונומיקה', 'נוזל רצפות', 'תרסיס לניקוי כללי',
+        'שקיות אשפה', 'שקיות סנדוויץ׳', 'נייר אפייה', 'נייר אלומיניום', 'ניילון נצמד',
+        'ספוגים לכלים', 'שמפו', 'מרכך שיער', 'סבון רחצה', 'משחת שיניים', 'דאודורנט', 'סבון ידיים',
+        'טישו (חבילת נייר אף)', 'מגבוני חיטוי למשטחים', 'נוזל לניקוי חלונות', 'נוזל לניקוי אסלות',
+        'מפיץ ריח לשירותים', 'מלח למדיח', 'נוזל הברקה למדיח', 'מסיר אבנית', 'תרסיס נגד חרקים',
+        'סבון אסלה (סנובון)', 'מברשת שיניים', 'חוט דנטלי', 'מי פה', 'סכיני גילוח',
+        'קצף גילוח', 'קרם ידיים', 'קרם גוף', 'קרם פנים', 'פדים / טמפונים'
+      ],
+      baby: [
+        'טיטולים שלב 1', 'טיטולים שלב 2', 'טיטולים שלב 3', 'טיטולים שלב 4', 'טיטולים שלב 5',
+        'טיטולים שלב 6', 'טיטולי גמילה (פול אפס)', 'מגבונים לתינוקות (מארז)',
+        'מטרנה שלב 1', 'מטרנה שלב 2', 'מטרנה שלב 3', 'מטרנה קומפורט / מהדרין',
+        'סימילאק גולד שלב 1', 'סימילאק גולד שלב 2', 'סימילאק גולד שלב 3',
+        'נוטרילון שלב 1', 'נוטרילון שלב 2', 'נוטרילון שלב 3',
+        'משחת החתלה (בפנטן / וולדה)', 'שמפו וסבון לתינוקות', 'שמן תינוקות / קרם גוף',
+        'דייסת שיבולת שועל / אורז', 'מחית פירות לתינוק', 'מחית ירקות לתינוק',
+        'ביסקוויטים / עוגיות לתינוק', 'במבה לתינוקות', 'שקיות להשלכת טיטולים',
+        'אבקת / ג׳ל כביסה לתינוקות', 'מרכך כביסה לתינוקות', 'בקבוק לתינוק',
+        'פטמות לבקבוק', 'מוצצים', 'מברשת לניקוי בקבוקים', 'מקלות אוזניים לתינוק',
+        'מדחום לתינוק', 'משטח החתלה חד פעמי', 'נוזל כלים לתינוקות', 'מים מינרליים לתינוקות'
+      ],
+      spices: [
+        'שמן זית', 'שמן קנולה', 'מלח שולחן / גס', 'פלפל שחור', 'פפריקה מתוקה', 'כמון',
+        'כורכום', 'אורגנו / זעתר', 'אבקת שום', 'קטשופ', 'מיונז', 'חרדל', 'רוטב סויה',
+        'רוטב צ׳ילי מתוק', 'טריאקי', 'סילאן', 'חומץ', 'מיץ לימון משומר', 'אבקת מרק',
+        'שמן שומשום', 'חומץ בלסמי', 'חומץ תפוחים', 'מלח ים אטלנטי', 'פלפל לבן',
+        'פלפל צ׳ילי גרוס', 'כורכום טחון', 'קינמון', 'אגוז מוסקט', 'עלי דפנה',
+        'ראס אל חנות', 'בהרט', 'תבלין לגריל / על האש', 'רוטב ברביקיו', 'רוטב אלף האיים',
+        'ויניגרט', 'רוטב צ׳ילי חריף'
+      ],
+      general: [
+        'סוללות AA / AAA', 'נורות לד', 'נרות שבת', 'גפרורים / מצית', 'מזון לחיות מחמד',
+        'כלים חד פעמיים', 'מפיות שולחן', 'פלסטרים', 'מטהר אוויר', 'מסיר שומנים',
+        'נייר מדפסת', 'עטים / טושים', 'דבק / סלוטייפ', 'שקיות וקום / ארגון',
+        'תרופות בסיסיות (אקמול/אופטלגין)', 'תרסיס אף', 'סירופ לשיעול',
+        'קופסאות אחסון למזון', 'כוסות חד פעמיות', 'צלחות חד פעמיות', 'סכו״ם חד פעמי',
+        'פחמים למנגל', 'מדליק פחמים'
+      ]
+    };
+
+    // מחירי הערכה ממוצעים (₪) לרשתות שיווק בישראל — לא מחירים בזמן אמת מהיום.
+    // ביצים L וביצים M מתומחרות לפי חבילה של 12 ביצים (אריזת 12).
+    // כל שינוי מחיר ע״י המשתמש נשמר ומסתנכרן כברירת מחדל אישית.
+    const DEFAULT_PRICES = {
+      // פירות וירקות
+      'מלפפונים': 7.9, 'עגבניות': 8.9, 'עגבניות שרי': 12.9, 'בצל יבש': 5.9, 'בצל סגול': 7.9,
+      'בצל ירוק': 5.5, 'שום': 12.9, 'תפוחי אדמה': 6.5, 'בטטה': 9.9, 'גזר': 6.5,
+      'פלפל אדום': 10.9, 'פלפל צהוב': 11.9, 'פלפל חריף': 12.9, 'קישואים': 9.9, 'חצילים': 8.9,
+      'כרוב לבן': 5.9, 'כרובית': 11.9, 'ברוקולי': 13.9, 'חסה': 7.5, 'פטרוזיליה': 4.9,
+      'כוסברה': 4.9, 'שמיר': 4.9, 'נענע': 4.9, 'לימונים': 9.9, 'תפוחי עץ': 11.9,
+      'בננות': 9.9, 'תפוזים': 8.9, 'אבוקדו': 16.9, 'ענבים': 21.9, 'תותים': 18.9,
+      'אבטיח': 5.5, 'מלון': 7.9, 'פטריות שמפיניון': 11.9, 'סלרי': 7.9,
+      'גמבה': 10.9, 'קולורבי': 7.9, 'שומר': 8.9, 'צנונית': 6.9, 'אספרגוס': 19.9,
+      'שעועית ירוקה טרייה': 16.9, 'תירס טרי': 12.9, 'אגס': 12.9, 'אפרסק': 14.9,
+      'נקטרינה': 14.9, 'שזיף': 13.9, 'מנגו': 16.9, 'קיווי': 15.9, 'פומלה': 8.9,
+      'אשכולית': 7.9, 'קלמנטינה': 8.9, 'רימון': 12.9, 'דובדבנים': 34.9, 'אננס': 19.9,
+      'תרד': 10.9, 'רוקט / ארוגולה': 9.9, 'כרוב סגול': 6.9, 'נבטים': 8.9,
+      // מוצרי חלב וביצים (ביצים לפי חבילה של 12)
+      'חלב 3%': 7.3, 'חלב 1%': 6.9, 'חלב סויה / שיבולת שועל': 12.9, 'ביצים L': 14.9, 'ביצים M': 13.5,
+      'קוטג׳ 5%': 6.5, 'גבינה לבנה 5%': 5.9, 'גבינה צהובה עמק': 16.9, 'גבינה צהובה גלבוע': 15.9,
+      'גבינה בולגרית': 18.9, 'צפתית': 16.9, 'שמנת מתוקה': 7.9, 'שמנת חמוצה': 3.1,
+      'שמנת לבישול': 8.5, 'חמאה': 11.9, 'יוגורט טבעי': 5.9, 'יוגורט פרו / חלבון': 7.9,
+      'מעדן שוקולד / מילקי': 4.5, 'אשל / גיל': 2.2, 'לבנה': 11.9, 'שוקו': 9.9,
+      'גבינת שמנת': 14.9, 'מוצרלה מגורדת': 18.9, 'פרמזן': 21.9,
+      'חלב ללא לקטוז': 8.9, 'חלב עיזים': 14.9, 'ריוויון': 6.9, 'יוגורט יווני': 7.9,
+      'גבינה לבנה 9%': 6.5, 'גבינת ריקוטה': 14.9, 'גבינת פטה': 17.9, 'גבינת קשקבל': 22.9,
+      'גבינת עזים': 19.9, 'לאבנה עם זעתר': 12.9, 'מילקי / דני': 4.9, 'שמנת צמחית': 7.5,
+      // לחם ומאפים
+      'לחם אחיד פרוס': 7.8, 'לחם מלא / כוסמין': 15.9, 'חלה לשבת': 13.9, 'פיתות': 9.9,
+      'לחמניות': 11.9, 'באגט': 6.5, 'טורטיות': 14.9, 'פריכיות אורז': 9.9, 'קרקרים': 12.9,
+      'עוגת שבת': 19.9, 'רוגלך / קרואסון': 16.9, 'עוגיות': 13.9, 'בייגלה טרי': 12.9, 'פירורי לחם': 8.9,
+      'לחם מחמצת': 18.9, 'לחם קל': 14.9, 'לחם שום': 12.9, 'לחמניות המבורגר': 11.9,
+      'לחמניות נקניקייה': 10.9, 'בגט צרפתי': 7.5, 'פיתות ביס': 10.9, 'פוקאצ׳ה': 14.9,
+      'קרקר שיפון': 13.9, 'חלווה / בורקס טרי': 17.9, 'עוגיות שוקולד צ׳יפס': 14.9,
+      // בשר, עוף ודגים
+      'חזה עוף': 42.9, 'שניצל עוף פרוס': 48.9, 'כרעיים / שוקיים': 28.9, 'עוף שלם': 26.9,
+      'בשר טחון': 62.9, 'המבורגר בקר': 39.9, 'אנטריקוט': 139, 'קבב': 44.9, 'נקניקיות': 17.9,
+      'פסטרמה': 19.9, 'סלמון טרי': 89.9, 'דג אמנון (מושט)': 42.9, 'דג דניס': 69.9,
+      'שניצל תירס / צמחוני': 27.9, 'טופו': 13.9,
+      'כנפיים עוף': 19.9, 'כבד עוף': 24.9, 'לבבות עוף': 29.9, 'פרגיות': 64.9,
+      'שוקיים עוף': 31.9, 'אוסובוקו': 74.9, 'כתף בקר': 79.9, 'אסאדו': 84.9,
+      'צלעות טלה': 129, 'כבד בקר': 34.9, 'סטייק סינטה': 119, 'נקניק סלמי': 21.9,
+      'דג לברק': 74.9, 'דג בורי': 49.9, 'פילה בקלה': 39.9, 'סלמון מעושן': 29.9, 'דג טונה טרי': 119,
+      // מזווה ושימורים
+      'טונה בשמן / במים': 21.9, 'תירס מתוק שימורים': 7.9, 'רסק עגבניות': 3.5, 'עגבניות מרוסקות': 7.9,
+      'זיתים ירוקים': 10.9, 'מלפפונים חמוצים': 9.9, 'חומוס מוכן': 12.9, 'טחינה גולמית': 16.9,
+      'סלט מטבוחה': 13.9, 'חמאת בוטנים': 17.9, 'ממרח שוקולד': 15.9, 'ריבה': 12.9, 'דבש': 22.9,
+      'קפה שחור': 12.9, 'קפה נמס': 22.9, 'קפסולות קפה': 24.9, 'תה / חליטות': 16.9,
+      'סוכר לבן': 6.9, 'קמח לבן': 5.9, 'קמח תופח': 7.9, 'אבקת אפייה': 2.5, 'סוכר וניל': 2.5,
+      'קורנפלקס / דגני בוקר': 21.9, 'שיבולת שועל': 11.9, 'שמרים יבשים': 6.9,
+      'טחינה הר ברכה / אל ארז': 19.9, 'מלפפונים במלח': 9.9, 'מלפפונים בחומץ': 9.9,
+      'זיתים שחורים': 11.9, 'צלפים': 12.9, 'עלי גפן ממולאים': 16.9, 'שימורי אננס': 11.9,
+      'חלב קוקוס': 9.9, 'רוטב עגבניות לפסטה': 12.9, 'ממרח לוטוס': 18.9, 'ממרח חלבה': 16.9,
+      'חלבה': 14.9, 'שוקולית': 17.9, 'קפה טורקי עם הל': 13.9, 'סוכר חום': 9.9,
+      'קמח כוסמין': 12.9, 'קמח תירס': 8.9, 'פירות יבשים / תמרים': 19.9, 'צימוקים': 11.9,
+      // פסטה, אורז וקטניות
+      'אורז בסמטי': 13.9, 'אורז פרסי': 11.9, 'פסטה פנה': 6.9, 'ספגטי': 6.9, 'פתיתים': 7.9,
+      'קוסקוס': 7.9, 'בורגול': 8.9, 'קינואה': 16.9, 'עדשים כתומות': 9.9, 'עדשים ירוקות': 9.9,
+      'שעועית לבנה': 9.9, 'גרגירי חומוס': 9.9, 'אטריות למרק': 6.9,
+      'אורז מלא': 12.9, 'אורז עגול / ריזוטו': 13.9, 'פסטה פוזילי': 6.9, 'פסטה פרפלה': 6.9,
+      'פסטה פטוצ׳יני': 7.9, 'אטריות ביצים': 8.9, 'אטריות אורז': 9.9, 'נודלס': 7.9,
+      'גריסי פנינה': 8.9, 'חומוס קפוא / יבש': 11.9, 'פול יבש': 9.9, 'שעועית אדומה': 9.9, 'עדשים שחורות': 10.9,
+      // קפואים
+      'אפונה קפואה': 14.9, 'שעועית ירוקה קפואה': 15.9, 'תירס קפוא': 14.9, 'צ׳יפס קפוא': 18.9,
+      'בצק עלים': 18.9, 'מלוואח / ג׳חנון': 16.9, 'בורקסים קפואים': 21.9, 'פיצה קפואה': 24.9,
+      'גלידה': 24.9, 'ארטיקים': 22.9, 'פירות קפואים לשייק': 22.9, 'אדממה קפואה': 16.9, 'ירקות לקוסקוס / מרק': 15.9,
+      'כרובית קפואה': 15.9, 'ברוקולי קפוא': 16.9, 'תרד קפוא': 13.9, 'במיה קפואה': 16.9,
+      'שום קפוא (קוביות)': 9.9, 'בזיליקום / פטרוזיליה קפואה': 9.9, 'פלאפל קפוא': 19.9,
+      'קובה קפואה': 24.9, 'שניצל דג קפוא': 27.9, 'שניצל ברוקולי / כרובית': 26.9,
+      'בלינצ׳ס': 19.9, 'בצק פיצה': 16.9, 'רביולי / ניוקי קפוא': 17.9,
+      // שתייה וחטיפים
+      'מים מינרליים (שישייה)': 14.9, 'סודה': 16.9, 'קולה / זירו': 36.9, 'מיץ תפוזים': 10.9,
+      'בירה': 29.9, 'יין לקידוש': 24.9, 'יין אדום / לבן': 44.9, 'במבה': 5.5, 'ביסלי': 5.5,
+      'בייגלה': 9.9, 'תפוצ׳יפס': 6.9, 'פופקורן למיקרו': 14.9, 'שוקולד מריר / חלב': 7.9,
+      'חטיפי אנרגיה': 16.9, 'פיצוחים / גרעינים': 15.9, 'שקדים / אגוזים': 19.9,
+      'מים בטעמים': 24.9, 'ספרייט / זירו': 34.9, 'פאנטה': 34.9, 'אייס טי': 9.9,
+      'לימונדה': 9.9, 'משקה שקדים': 13.9, 'משקה שיבולת שועל': 13.9, 'ויסקי / וודקה': 79.9,
+      'במבה נוגט': 6.5, 'אפרופו': 5.5, 'דובונים': 5.5, 'צ׳יטוס': 5.5, 'חטיף חלבון': 11.9,
+      'בוטנים אמריקאים': 12.9, 'קשיו': 24.9, 'אגוזי מלך': 21.9, 'פיסטוקים': 26.9,
+      // ניקיון וטואלטיקה
+      'נייר טואלט': 34.9, 'מגבות נייר (סופג)': 18.9, 'מגבונים לחים': 6.9, 'סבון כלים': 11.9,
+      'טבליות למדיח': 49.9, 'ג׳ל / אבקת כביסה': 36.9, 'מרכך כביסה': 19.9, 'אקונומיקה': 10.9,
+      'נוזל רצפות': 17.9, 'תרסיס לניקוי כללי': 14.9, 'שקיות אשפה': 15.9, 'שקיות סנדוויץ׳': 8.9,
+      'נייר אפייה': 9.9, 'נייר אלומיניום': 12.9, 'ניילון נצמד': 9.9, 'ספוגים לכלים': 8.9,
+      'שמפו': 19.9, 'מרכך שיער': 19.9, 'סבון רחצה': 14.9, 'משחת שיניים': 12.9,
+      'דאודורנט': 16.9, 'סבון ידיים': 11.9,
+      'טישו (חבילת נייר אף)': 7.9, 'מגבוני חיטוי למשטחים': 12.9, 'נוזל לניקוי חלונות': 12.9,
+      'נוזל לניקוי אסלות': 11.9, 'מפיץ ריח לשירותים': 14.9, 'מלח למדיח': 12.9,
+      'נוזל הברקה למדיח': 16.9, 'מסיר אבנית': 15.9, 'תרסיס נגד חרקים': 24.9,
+      'סבון אסלה (סנובון)': 12.9, 'מברשת שיניים': 11.9, 'חוט דנטלי': 13.9, 'מי פה': 22.9,
+      'סכיני גילוח': 39.9, 'קצף גילוח': 16.9, 'קרם ידיים': 14.9, 'קרם גוף': 24.9,
+      'קרם פנים': 39.9, 'פדים / טמפונים': 18.9,
+      // תינוקות
+      'טיטולים שלב 1': 39.9, 'טיטולים שלב 2': 44.9, 'טיטולים שלב 3': 49.9, 'טיטולים שלב 4': 49.9,
+      'טיטולים שלב 5': 49.9, 'טיטולים שלב 6': 49.9, 'טיטולי גמילה (פול אפס)': 49.9,
+      'מגבונים לתינוקות (מארז)': 19.9,
+      'מטרנה שלב 1': 59.9, 'מטרנה שלב 2': 59.9, 'מטרנה שלב 3': 59.9, 'מטרנה קומפורט / מהדרין': 64.9,
+      'סימילאק גולד שלב 1': 69.9, 'סימילאק גולד שלב 2': 69.9, 'סימילאק גולד שלב 3': 69.9,
+      'נוטרילון שלב 1': 64.9, 'נוטרילון שלב 2': 64.9, 'נוטרילון שלב 3': 64.9,
+      'משחת החתלה (בפנטן / וולדה)': 34.9, 'שמפו וסבון לתינוקות': 22.9, 'שמן תינוקות / קרם גוף': 24.9,
+      'דייסת שיבולת שועל / אורז': 18.9, 'מחית פירות לתינוק': 6.9, 'מחית ירקות לתינוק': 6.9,
+      'ביסקוויטים / עוגיות לתינוק': 12.9, 'במבה לתינוקות': 6.5, 'שקיות להשלכת טיטולים': 12.9,
+      'אבקת / ג׳ל כביסה לתינוקות': 34.9, 'מרכך כביסה לתינוקות': 21.9, 'בקבוק לתינוק': 39.9,
+      'פטמות לבקבוק': 29.9, 'מוצצים': 34.9, 'מברשת לניקוי בקבוקים': 19.9, 'מקלות אוזניים לתינוק': 9.9,
+      'מדחום לתינוק': 39.9, 'משטח החתלה חד פעמי': 24.9, 'נוזל כלים לתינוקות': 14.9,
+      'מים מינרליים לתינוקות': 16.9,
+      // תבלינים, שמנים ורטבים
+      'שמן זית': 44.9, 'שמן קנולה': 10.9, 'מלח שולחן / גס': 3.9, 'פלפל שחור': 8.9,
+      'פפריקה מתוקה': 8.9, 'כמון': 8.9, 'כורכום': 8.9, 'אורגנו / זעתר': 8.9, 'אבקת שום': 8.9,
+      'קטשופ': 12.9, 'מיונז': 13.9, 'חרדל': 9.9, 'רוטב סויה': 12.9, 'רוטב צ׳ילי מתוק': 11.9,
+      'טריאקי': 13.9, 'סילאן': 14.9, 'חומץ': 6.9, 'מיץ לימון משומר': 7.9, 'אבקת מרק': 16.9,
+      'שמן שומשום': 16.9, 'חומץ בלסמי': 15.9, 'חומץ תפוחים': 14.9, 'מלח ים אטלנטי': 9.9,
+      'פלפל לבן': 9.9, 'פלפל צ׳ילי גרוס': 8.9, 'כורכום טחון': 8.9, 'קינמון': 8.9,
+      'אגוז מוסקט': 9.9, 'עלי דפנה': 7.9, 'ראס אל חנות': 9.9, 'בהרט': 9.9,
+      'תבלין לגריל / על האש': 9.9, 'רוטב ברביקיו': 13.9, 'רוטב אלף האיים': 13.9,
+      'ויניגרט': 14.9, 'רוטב צ׳ילי חריף': 12.9,
+      // כללי ובית
+      'סוללות AA / AAA': 19.9, 'נורות לד': 14.9, 'נרות שבת': 12.9, 'גפרורים / מצית': 5.9,
+      'מזון לחיות מחמד': 45, 'כלים חד פעמיים': 14.9, 'מפיות שולחן': 6.9, 'פלסטרים': 11.9,
+      'מטהר אוויר': 13.9, 'מסיר שומנים': 15.9,
+      'נייר מדפסת': 24.9, 'עטים / טושים': 12.9, 'דבק / סלוטייפ': 9.9, 'שקיות וקום / ארגון': 19.9,
+      'תרופות בסיסיות (אקמול/אופטלגין)': 22.9, 'תרסיס אף': 29.9, 'סירופ לשיעול': 34.9,
+      'קופסאות אחסון למזון': 24.9, 'כוסות חד פעמיות': 7.9, 'צלחות חד פעמיות': 11.9,
+      'סכו״ם חד פעמי': 8.9, 'פחמים למנגל': 24.9, 'מדליק פחמים': 11.9
+    };
+
+    const DEFAULT_UNITS = {
+      'מלפפונים': 'ק״ג', 'עגבניות': 'ק״ג', 'עגבניות שרי': 'סלסלה', 'בצל יבש': 'ק״ג', 'בצל סגול': 'ק״ג',
+      'בצל ירוק': 'צרור', 'שום': 'מארז', 'תפוחי אדמה': 'ק״ג', 'בטטה': 'ק״ג', 'גזר': 'ק״ג',
+      'פלפל אדום': 'ק״ג', 'פלפל צהוב': 'ק״ג', 'פלפל חריף': 'ק״ג', 'קישואים': 'ק״ג', 'חצילים': 'ק״ג',
+      'כרוב לבן': 'ק״ג', 'כרובית': 'ק״ג', 'ברוקולי': 'ק״ג', 'פטרוזיליה': 'צרור', 'כוסברה': 'צרור',
+      'שמיר': 'צרור', 'נענע': 'צרור', 'לימונים': 'ק״ג', 'תפוחי עץ': 'ק״ג', 'בננות': 'ק״ג',
+      'תפוזים': 'ק״ג', 'אבוקדו': 'ק״ג', 'ענבים': 'ק״ג', 'תותים': 'סלסלה', 'אבטיח': 'ק״ג',
+      'מלון': 'ק״ג', 'פטריות שמפיניון': 'סלסלה', 'גמבה': 'ק״ג', 'קולורבי': 'ק״ג', 'שומר': 'ק״ג',
+      'צנונית': 'צרור', 'שעועית ירוקה טרייה': 'ק״ג', 'אגס': 'ק״ג', 'אפרסק': 'ק״ג', 'נקטרינה': 'ק״ג',
+      'שזיף': 'ק״ג', 'מנגו': 'ק״ג', 'קיווי': 'ק״ג', 'פומלה': 'ק״ג', 'אשכולית': 'ק״ג',
+      'קלמנטינה': 'ק״ג', 'רימון': 'ק״ג', 'דובדבנים': 'ק״ג', 'כרוב סגול': 'ק״ג',
+      'ביצים L': 'אריזת 12', 'ביצים M': 'אריזת 12',
+      'חזה עוף': 'ק״ג', 'שניצל עוף פרוס': 'ק״ג', 'כרעיים / שוקיים': 'ק״ג', 'בשר טחון': 'ק״ג',
+      'אנטריקוט': 'ק״ג', 'קבב': 'ק״ג', 'סלמון טרי': 'ק״ג', 'דג אמנון (מושט)': 'ק״ג', 'דג דניס': 'ק״ג',
+      'כנפיים עוף': 'ק״ג', 'כבד עוף': 'ק״ג', 'לבבות עוף': 'ק״ג', 'פרגיות': 'ק״ג', 'שוקיים עוף': 'ק״ג',
+      'אוסובוקו': 'ק״ג', 'כתף בקר': 'ק״ג', 'אסאדו': 'ק״ג', 'צלעות טלה': 'ק״ג', 'כבד בקר': 'ק״ג',
+      'סטייק סינטה': 'ק״ג', 'דג לברק': 'ק״ג', 'דג בורי': 'ק״ג', 'פילה בקלה': 'ק״ג', 'דג טונה טרי': 'ק״ג',
+      'טונה בשמן / במים': 'מארז', 'מים מינרליים (שישייה)': 'מארז', 'מים בטעמים': 'מארז',
+      'ספרייט / זירו': 'מארז', 'פאנטה': 'מארז', 'סודה': 'מארז',
+      'קולה / זירו': 'מארז', 'בירה': 'מארז', 'ארטיקים': 'מארז', 'נייר טואלט': 'מארז', 'מגבות נייר (סופג)': 'מארז',
+      // תינוקות
+      'טיטולים שלב 1': 'מארז', 'טיטולים שלב 2': 'מארז', 'טיטולים שלב 3': 'מארז', 'טיטולים שלב 4': 'מארז',
+      'טיטולים שלב 5': 'מארז', 'טיטולים שלב 6': 'מארז', 'טיטולי גמילה (פול אפס)': 'מארז',
+      'מגבונים לתינוקות (מארז)': 'מארז', 'מים מינרליים לתינוקות': 'מארז', 'משטח החתלה חד פעמי': 'מארז'
+    };
+
+    const SAMPLE_BASKETS = [
+      {
+        id: 'sample-weekly',
+        name: 'קנייה שבועית בסיסית',
+        budget: 200,
+        items: [
+          { name: 'חלב 3%', dept: 'dairy', qty: 2, unit: 'יח׳' },
+          { name: 'ביצים L', dept: 'dairy', qty: 1, unit: 'אריזת 12' },
+          { name: 'קוטג׳ 5%', dept: 'dairy', qty: 2, unit: 'יח׳' },
+          { name: 'גבינה לבנה 5%', dept: 'dairy', qty: 1, unit: 'יח׳' },
+          { name: 'לחם אחיד פרוס', dept: 'bakery', qty: 1, unit: 'יח׳' },
+          { name: 'מלפפונים', dept: 'produce', qty: 1, unit: 'ק״ג' },
+          { name: 'עגבניות', dept: 'produce', qty: 1, unit: 'ק״ג' },
+          { name: 'בצל יבש', dept: 'produce', qty: 1, unit: 'ק״ג' },
+          { name: 'תפוחי אדמה', dept: 'produce', qty: 1, unit: 'ק״ג' },
+          { name: 'חזה עוף', dept: 'meat', qty: 1, unit: 'ק״ג' },
+          { name: 'פסטה פנה', dept: 'grains', qty: 1, unit: 'יח׳' },
+          { name: 'אורז בסמטי', dept: 'grains', qty: 1, unit: 'יח׳' },
+          { name: 'נייר טואלט', dept: 'cleaning', qty: 1, unit: 'מארז' }
+        ]
+      },
+      {
+        id: 'sample-shabbat',
+        name: 'קניות לשישי-שבת',
+        budget: 280,
+        items: [
+          { name: 'חלה לשבת', dept: 'bakery', qty: 2, unit: 'יח׳' },
+          { name: 'יין לקידוש', dept: 'drinks', qty: 1, unit: 'יח׳' },
+          { name: 'סלמון טרי', dept: 'meat', qty: 1, unit: 'ק״ג' },
+          { name: 'עוף שלם', dept: 'meat', qty: 1, unit: 'יח׳' },
+          { name: 'כוסברה', dept: 'produce', qty: 1, unit: 'צרור' },
+          { name: 'לימונים', dept: 'produce', qty: 1, unit: 'ק״ג' },
+          { name: 'חומוס מוכן', dept: 'pantry', qty: 1, unit: 'יח׳' },
+          { name: 'עוגת שבת', dept: 'bakery', qty: 1, unit: 'יח׳' },
+          { name: 'קולה / זירו', dept: 'drinks', qty: 1, unit: 'מארז' },
+          { name: 'פיצוחים / גרעינים', dept: 'drinks', qty: 1, unit: 'יח׳' }
+        ]
+      }
+    ];
+
+    const UNITS = ['יח׳', 'ק״ג', 'גרם', 'מארז', 'ליטר', 'אריזת 12', 'תבנית', 'צרור', 'סלסלה'];
+    const BUDGET_PRESETS = [150, 250, 350, 500, 800];
+
+    // שמירה על אותו LS_PREFIX כדי שקוד הבית והנתונים הקיימים לא יימחקו
+    const LS_PREFIX = 'sal_meshutaf_v3_';
+    const CLIENT_ID = localStorage.getItem(LS_PREFIX + 'clientId') || ('c_' + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem(LS_PREFIX + 'clientId', CLIENT_ID);
+
+    function generateHouseCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function sanitizeCode(raw) {
+      return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+    }
+
+    function resolveInitialHouseCode() {
+      const params = new URLSearchParams(window.location.search);
+      const urlCode = sanitizeCode(params.get('house'));
+      if (urlCode && urlCode.length >= 4) {
+        localStorage.setItem(LS_PREFIX + 'houseCode', urlCode);
+        try {
+          const cleanUrl = window.location.pathname + window.location.hash;
+          window.history.replaceState({}, '', cleanUrl);
+        } catch (_) {}
+        return { code: urlCode, joinedFromLink: true };
+      }
+      const saved = sanitizeCode(localStorage.getItem(LS_PREFIX + 'houseCode'));
+      if (saved && saved.length >= 4) return { code: saved, joinedFromLink: false };
+      const fresh = generateHouseCode();
+      localStorage.setItem(LS_PREFIX + 'houseCode', fresh);
+      return { code: fresh, joinedFromLink: false };
+    }
+
+    const initHouse = resolveInitialHouseCode();
+
+    const state = {
+      houseCode: initHouse.code,
+      tab: 'list',
+      items: [],
+      customCatalog: [],
+      customPrices: {}, // { [productName]: number }
+      budget: null,     // number | null
+      baskets: [],
+      quickName: '',
+      quickExpanded: false,
+      quickDept: 'general',
+      quickQty: 1,
+      quickUnit: 'יח׳',
+      quickPrice: '',
+      quickSaveToCatalog: true,
+      catalogSearch: '',
+      catalogFilterDept: 'all',
+      catalogAccordion: true,
+      openDepts: { produce: true },
+      syncStatus: 'connecting',
+      syncMessage: 'מתחבר לסנכרון...',
+      syncErrorDetail: '',
+      undoSnapshot: null
+    };
+
+    function localKey(code) { return LS_PREFIX + 'data_' + code; }
+
+    function loadLocalData(code) {
+      try {
+        const raw = localStorage.getItem(localKey(code));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.items = Array.isArray(parsed.items) ? parsed.items : [];
+          state.customCatalog = Array.isArray(parsed.customCatalog) ? parsed.customCatalog : [];
+          state.customPrices = (parsed.customPrices && typeof parsed.customPrices === 'object') ? parsed.customPrices : {};
+          state.budget = (typeof parsed.budget === 'number' && parsed.budget > 0) ? parsed.budget : null;
+          state.baskets = Array.isArray(parsed.baskets)
+            ? parsed.baskets
+            : JSON.parse(JSON.stringify(SAMPLE_BASKETS));
+          return;
+        }
+      } catch (_) {}
+      state.items = [];
+      state.customCatalog = [];
+      state.customPrices = {};
+      state.budget = null;
+      state.baskets = JSON.parse(JSON.stringify(SAMPLE_BASKETS));
+    }
+
+    function saveLocalData() {
+      try {
+        localStorage.setItem(localKey(state.houseCode), JSON.stringify({
+          items: state.items,
+          customCatalog: state.customCatalog,
+          customPrices: state.customPrices,
+          budget: state.budget,
+          baskets: state.baskets,
+          updatedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+
+    loadLocalData(state.houseCode);
+
+    // Firebase
+    let db = null;
+    let unsubSnapshot = null;
+    let pushTimer = null;
+
+    function updateSyncBadge(status, text, detail = '') {
+      state.syncStatus = status;
+      state.syncMessage = text;
+      state.syncErrorDetail = detail;
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-text');
+      if (dot) dot.className = 'sync-dot' + (status === 'online' ? ' online' : status === 'local' ? ' error' : '');
+      if (label) label.textContent = text;
+    }
+
+    async function initFirebase() {
+      try {
+        const app = initializeApp(MY_FIREBASE_CONFIG);
+        db = getFirestore(app);
+        const auth = getAuth(app);
+        try { await signInAnonymously(auth); } catch (_) {}
+        subscribeToHouse(state.houseCode);
+      } catch (err) {
+        updateSyncBadge('local', 'מצב מקומי (ללא סנכרון)', err?.message || 'שגיאת חיבור ל-Firebase');
+      }
+    }
+
+    function subscribeToHouse(code) {
+      if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+      if (!db) return;
+      updateSyncBadge('connecting', 'מתחבר לסנכרון...');
+
+      const ref = doc(db, 'households', code);
+      unsubSnapshot = onSnapshot(ref, (snap) => {
+        updateSyncBadge('online', 'מסונכרן בזמן אמת');
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.updatedBy === CLIENT_ID) return;
+          if (Array.isArray(data.items)) state.items = data.items;
+          if (Array.isArray(data.customCatalog)) state.customCatalog = data.customCatalog;
+          if (data.customPrices && typeof data.customPrices === 'object') state.customPrices = data.customPrices;
+          if (data.budget === null || (typeof data.budget === 'number' && data.budget > 0)) state.budget = data.budget;
+          if (Array.isArray(data.baskets)) state.baskets = data.baskets;
+          saveLocalData();
+          render();
+        } else {
+          pushToCloud(true);
+        }
+      }, (err) => {
+        const codeErr = err?.code || '';
+        let hint = 'בדוק שהפעלת Cloud Firestore ב-Firebase.';
+        if (codeErr === 'permission-denied') hint = 'אין הרשאת גישה ב-Firestore. ודא שכללי האבטחה פתוחים.';
+        else if (!navigator.onLine) hint = 'אין כרגע אינטרנט. השינויים נשמרים בטלפון ויסתנכרנו כשהקליטה תחזור.';
+        updateSyncBadge('local', 'מצב מקומי (לחץ לפרטים)', hint);
+      });
+    }
+
+    function pushToCloud(immediate = false) {
+      saveLocalData();
+      if (!db) return;
+      clearTimeout(pushTimer);
+      const send = async () => {
+        try {
+          const ref = doc(db, 'households', state.houseCode);
+          // כתיבה מלאה של המסמך כדי שמחיקת מחיר מותאם אישית מתוך customPrices תימחק גם בענן
+          await setDoc(ref, {
+            items: state.items,
+            customCatalog: state.customCatalog,
+            customPrices: state.customPrices,
+            budget: state.budget,
+            baskets: state.baskets,
+            updatedAt: Date.now(),
+            updatedBy: CLIENT_ID
+          });
+          if (state.syncStatus !== 'online') updateSyncBadge('online', 'מסונכרן בזמן אמת');
+        } catch (_) {
+          updateSyncBadge('local', 'מצב מקומי (לחץ לפרטים)', 'השמירה בענן נכשלה. בדוק חיבור לאינטרנט והרשאות Firestore.');
+        }
+      };
+      if (immediate) send();
+      else pushTimer = setTimeout(send, 180);
+    }
+
+    // Helpers
+    function esc(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function haptic(ms = 12) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} }
+    function roundMoney(num) { return Math.round(Number(num) * 100) / 100; }
+    function fmtPrice(num) {
+      const n = roundMoney(num);
+      if (!Number.isFinite(n)) return '0';
+      return String(Number(n.toFixed(2)));
+    }
+    function roundQty(num) { return Math.round(Number(num) * 100) / 100; }
+
+    function getDeptInfo(deptId) { return DEPARTMENTS.find(d => d.id === deptId) || DEPARTMENTS[DEPARTMENTS.length - 1]; }
+    function getDefaultUnit(name) { return DEFAULT_UNITS[String(name || '').trim()] || 'יח׳'; }
+
+    function getEffectivePrice(name, explicitPrice = null) {
+      const clean = String(name || '').trim();
+      if (explicitPrice !== null && explicitPrice !== undefined && explicitPrice !== '' && !isNaN(Number(explicitPrice)) && Number(explicitPrice) > 0) {
+        return { value: roundMoney(explicitPrice), isEstimated: false };
+      }
+      if (state.customPrices && Number(state.customPrices[clean]) > 0) {
+        return { value: roundMoney(state.customPrices[clean]), isEstimated: false };
+      }
+      if (Number(DEFAULT_PRICES[clean]) > 0) {
+        return { value: roundMoney(DEFAULT_PRICES[clean]), isEstimated: true };
+      }
+      return { value: null, isEstimated: false };
+    }
+
+    function getListTotals() {
+      let activeTotal = 0;
+      let boughtTotal = 0;
+      let hasActiveEstimated = false;
+      let hasBoughtEstimated = false;
+      let missingPriceCount = 0;
+
+      for (const it of state.items) {
+        const eff = getEffectivePrice(it.name, it.price);
+        if (eff.value !== null) {
+          const line = roundMoney(eff.value * (Number(it.qty) || 1));
+          if (it.bought) {
+            boughtTotal += line;
+            if (eff.isEstimated) hasBoughtEstimated = true;
+          } else {
+            activeTotal += line;
+            if (eff.isEstimated) hasActiveEstimated = true;
+          }
+        } else {
+          missingPriceCount++;
+        }
+      }
+      activeTotal = roundMoney(activeTotal);
+      boughtTotal = roundMoney(boughtTotal);
+      return {
+        activeTotal,
+        boughtTotal,
+        total: roundMoney(activeTotal + boughtTotal),
+        hasActiveEstimated,
+        hasEstimated: hasActiveEstimated || hasBoughtEstimated,
+        missingPriceCount
+      };
+    }
+
+    function getBasketTotal(basket) {
+      let total = 0;
+      let hasEstimated = false;
+      for (const it of (basket.items || [])) {
+        const eff = getEffectivePrice(it.name, it.price);
+        if (eff.value !== null) {
+          total += roundMoney(eff.value * (Number(it.qty) || 1));
+          if (eff.isEstimated) hasEstimated = true;
+        }
+      }
+      return { total: roundMoney(total), hasEstimated };
+    }
+
+    function getAllCatalogItems() {
+      const list = [];
+      for (const d of DEPARTMENTS) {
+        for (const name of (DEFAULT_CATALOG[d.id] || [])) list.push({ name, dept: d.id, custom: false });
+      }
+      for (const c of state.customCatalog) list.push({ id: c.id, name: c.name, dept: c.dept || 'general', custom: true });
+      return list;
+    }
+
+    function normalizeSearchText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[\u05F3\u05F4'"׳״`´()\[\]{}/\\,.-]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function smartMatch(text, query) {
+      const nQuery = normalizeSearchText(query);
+      if (!nQuery) return true;
+      const nText = normalizeSearchText(text);
+      if (nText.includes(nQuery)) return true;
+      // Check individual words (multi-word queries)
+      const tokens = nQuery.split(' ').filter(Boolean);
+      if (tokens.length > 1) {
+        return tokens.every(t => nText.includes(t));
+      }
+      return false;
+    }
+
+    function findCatalogDept(name) {
+      const raw = String(name || '').trim();
+      const all = getAllCatalogItems();
+      const exact = all.find(i => i.name === raw);
+      if (exact) return exact.dept;
+      const nRaw = normalizeSearchText(raw);
+      if (!nRaw) return null;
+      const normMatch = all.find(i => normalizeSearchText(i.name) === nRaw);
+      return normMatch ? normMatch.dept : null;
+    }
+
+    function getQuickPricePlaceholder(name) {
+      const clean = String(name || '').trim();
+      if (!clean) return 'לא חובה';
+      const eff = getEffectivePrice(clean);
+      if (eff.value === null) return 'לא חובה';
+      return eff.isEstimated ? `הערכה: ₪${fmtPrice(eff.value)}` : `שמור: ₪${fmtPrice(eff.value)}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, allowUndo = false) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-undo-btn').classList.toggle('hidden', !allowUndo);
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), allowUndo ? 4500 : 2800);
+    }
+
+    function checkBudgetAlert(prevTotal) {
+      if (!state.budget) return;
+      const nowTotal = getListTotals().total;
+      if (prevTotal <= state.budget && nowTotal > state.budget) {
+        showToast(`⚠️ חרגת מהתקציב ב-₪${fmtPrice(nowTotal - state.budget)}!`);
+      }
+    }
+
+    // Core Actions
+    function addOrIncrementItem({ name, dept, qty = 1, unit, price = '', note = '', saveToCatalog = false, savePriceToCatalog = true }) {
+      const cleanName = String(name || '').trim();
+      if (!cleanName) return false;
+      const prevTotal = getListTotals().total;
+      const resolvedDept = dept || findCatalogDept(cleanName) || 'general';
+      const resolvedUnit = unit || getDefaultUnit(cleanName);
+      const numQty = Math.max(0.1, roundQty(qty || 1));
+      const pStr = String(price ?? '').trim();
+      const hasCustomPrice = pStr !== '' && !isNaN(Number(pStr)) && Number(pStr) > 0;
+      const numPrice = hasCustomPrice ? roundMoney(pStr) : null;
+
+      if (hasCustomPrice && savePriceToCatalog) state.customPrices[cleanName] = numPrice;
+
+      const existing = state.items.find(i => !i.bought && i.name.trim() === cleanName);
+      if (existing) {
+        existing.qty = roundQty(existing.qty + numQty);
+        if (numPrice !== null) existing.price = numPrice;
+        if (note) existing.note = note;
+      } else {
+        state.items.unshift({
+          id: uid(),
+          name: cleanName,
+          dept: resolvedDept,
+          qty: numQty,
+          unit: resolvedUnit,
+          price: numPrice,
+          note: String(note || '').trim(),
+          bought: false,
+          createdAt: Date.now()
+        });
+      }
+
+      if (saveToCatalog && !getAllCatalogItems().some(c => c.name.trim() === cleanName)) {
+        state.customCatalog.push({ id: uid(), name: cleanName, dept: resolvedDept });
+      }
+
+      haptic(12);
+      pushToCloud();
+      render();
+      checkBudgetAlert(prevTotal);
+      return true;
+    }
+
+    function toggleBought(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      item.bought = !item.bought;
+      haptic(15);
+      pushToCloud();
+      render();
+    }
+
+    function changeQty(id, delta) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const prevTotal = getListTotals().total;
+      const next = roundQty(item.qty + delta);
+      if (next <= 0) { deleteItem(id); return; }
+      item.qty = next;
+      haptic(8);
+      pushToCloud();
+      render();
+      if (delta > 0) checkBudgetAlert(prevTotal);
+    }
+
+    function deleteItem(id) {
+      const idx = state.items.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      state.undoSnapshot = JSON.parse(JSON.stringify(state.items));
+      const removed = state.items.splice(idx, 1)[0];
+      pushToCloud();
+      render();
+      showToast(`"${removed.name}" הוסר מהרשימה`, true);
+    }
+
+    function clearBoughtItems() {
+      const count = state.items.filter(i => i.bought).length;
+      if (!count) return;
+      state.undoSnapshot = JSON.parse(JSON.stringify(state.items));
+      state.items = state.items.filter(i => !i.bought);
+      haptic(20);
+      pushToCloud();
+      render();
+      showToast(`נוקו ${count} פריטים שנקנו`, true);
+    }
+
+    function resetBoughtItems() {
+      if (!state.items.length) return;
+      state.undoSnapshot = JSON.parse(JSON.stringify(state.items));
+      state.items = [];
+      haptic(20);
+      pushToCloud();
+      render();
+      showToast('הרשימה רוקנה — אפשר להתחיל למלא עגלה חדשה', true);
+    }
+
+    function undoLast() {
+      if (!state.undoSnapshot) return;
+      state.items = state.undoSnapshot;
+      state.undoSnapshot = null;
+      pushToCloud();
+      render();
+      showToast('הפעולה בוטלה');
+    }
+
+    function loadBasketSmartMerge(basketId) {
+      const basket = state.baskets.find(b => b.id === basketId);
+      if (!basket) return;
+      let added = 0, skipped = 0;
+      for (const bItem of basket.items) {
+        if (state.items.some(i => !i.bought && i.name.trim() === bItem.name.trim())) skipped++;
+        else {
+          state.items.push({
+            id: uid(),
+            name: bItem.name,
+            dept: bItem.dept || findCatalogDept(bItem.name) || 'general',
+            qty: Math.max(0.1, roundQty(bItem.qty || 1)),
+            unit: bItem.unit || getDefaultUnit(bItem.name),
+            price: bItem.price ?? null,
+            note: bItem.note || '',
+            bought: false,
+            createdAt: Date.now()
+          });
+          added++;
+        }
+      }
+      let budgetApplied = false;
+      if (typeof basket.budget === 'number' && basket.budget > 0 && !state.budget) {
+        state.budget = basket.budget;
+        budgetApplied = true;
+      }
+      haptic(18);
+      pushToCloud();
+      state.tab = 'list';
+      render();
+      const bNote = budgetApplied ? ` (הוגדר תקציב ₪${fmtPrice(basket.budget)})` : '';
+      if (added > 0 && skipped > 0) showToast(`נוספו ${added} פריטים (${skipped} כבר היו ברשימה)${bNote}`);
+      else if (added > 0) showToast(`נוספו ${added} פריטים מ"${basket.name}"${bNote}`);
+      else showToast('כל הפריטים מהסל כבר נמצאים ברשימה');
+    }
+
+    function shareListAsText() {
+      const active = state.items.filter(i => !i.bought);
+      if (!active.length) { showToast('הרשימה ריקה כרגע'); return; }
+      const lines = ['🛒 *רשימת הקניות שלנו:*', ''];
+      for (const d of DEPARTMENTS) {
+        const group = active.filter(i => i.dept === d.id);
+        if (!group.length) continue;
+        lines.push(`${d.icon} *${d.name}*`);
+        for (const it of group) {
+          const eff = getEffectivePrice(it.name, it.price);
+          const qtyTxt = it.qty !== 1 || it.unit !== 'יח׳' ? ` (${it.qty} ${it.unit})` : '';
+          const priceTxt = eff.value !== null ? ` - ${eff.isEstimated ? '~' : ''}₪${fmtPrice(eff.value * it.qty)}` : '';
+          const noteTxt = it.note ? ` [${it.note}]` : '';
+          lines.push(`• ${it.name}${qtyTxt}${priceTxt}${noteTxt}`);
+        }
+        lines.push('');
+      }
+      const totals = getListTotals();
+      if (totals.activeTotal > 0) {
+        lines.push(`💰 סה״כ לפריטים ברשימה: ${totals.hasActiveEstimated ? '~' : ''}₪${fmtPrice(totals.activeTotal)}`);
+      }
+      if (totals.boughtTotal > 0) {
+        lines.push(`✅ כבר בעגלה: ₪${fmtPrice(totals.boughtTotal)} (סה״כ כולל: ${totals.hasEstimated ? '~' : ''}₪${fmtPrice(totals.total)})`);
+      }
+      if (state.budget) {
+        const diff = roundMoney(state.budget - totals.total);
+        lines.push(`🎯 תקציב: ₪${fmtPrice(state.budget)} (${diff >= 0 ? `נותרו ₪${fmtPrice(diff)}` : `חריגה ₪${fmtPrice(-diff)}`})`);
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+    }
+
+    function shareHouseWhatsapp() {
+      const shareUrl = `${window.location.origin}${window.location.pathname}?house=${encodeURIComponent(state.houseCode)}`;
+      const msg = `היי! 🛒\nלחצי על הקישור כדי להתחבר אוטומטית לרשימת הקניות המשותפת שלנו ב"סל משותף":\n${shareUrl}\n\n(קוד הבית שלנו: ${state.houseCode})`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function switchHouseCode(newCode) {
+      const clean = sanitizeCode(newCode);
+      if (clean.length < 4) { showToast('קוד בית חייב להכיל לפחות 4 תווים באנגלית או ספרות'); return; }
+      state.houseCode = clean;
+      localStorage.setItem(LS_PREFIX + 'houseCode', clean);
+      loadLocalData(clean);
+      closeModal();
+      render();
+      subscribeToHouse(clean);
+      showToast(`מחובר כעת לקוד בית ${clean}`);
+    }
+
+    // Modals
+    function openModal(html) {
+      document.getElementById('modal-sheet').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
+
+    function openBudgetModal() {
+      const totals = getListTotals();
+      const currBudget = state.budget;
+      const diff = currBudget ? roundMoney(currBudget - totals.total) : null;
+      const presetsHtml = BUDGET_PRESETS.map(v =>
+        `<button type="button" class="preset-btn ${currBudget === v ? 'active' : ''}" data-action="pick-budget-preset" data-amount="${v}">₪${v}</button>`
+      ).join('');
+
+      openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">🎯 תקציב לסל הקניות</h2>
+          <button type="button" class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+        <div class="budget-stats">
+          <div>
+            <div style="color:#64748b; font-size:12px;">נשאר לקנות</div>
+            <div class="budget-stat-val"><span dir="ltr">${totals.hasActiveEstimated ? '~' : ''}₪${fmtPrice(totals.activeTotal)}</span></div>
+          </div>
+          <div>
+            <div style="color:#64748b; font-size:12px;">כבר בעגלה</div>
+            <div class="budget-stat-val"><span dir="ltr">${totals.boughtTotal > 0 ? '₪' + fmtPrice(totals.boughtTotal) : '₪0'}</span></div>
+          </div>
+          <div>
+            <div style="color:#64748b; font-size:12px;">סה״כ לסל</div>
+            <div class="budget-stat-val"><span dir="ltr">${totals.hasEstimated ? '~' : ''}₪${fmtPrice(totals.total)}</span></div>
+          </div>
+          <div>
+            <div style="color:#64748b; font-size:12px;">${currBudget ? (diff >= 0 ? 'יתרה בתקציב' : 'חריגה מהתקציב') : 'תקציב'}</div>
+            <div class="budget-stat-val ${currBudget ? (diff >= 0 ? 'green' : 'red') : ''}"><span dir="ltr">${currBudget ? '₪' + fmtPrice(Math.abs(diff)) : 'לא הוגדר'}</span></div>
+          </div>
+        </div>
+        ${totals.missingPriceCount > 0 ? `<div style="font-size:12px; color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:7px 10px; margin-bottom:12px;">שימו לב: יש ${totals.missingPriceCount} מוצרים ללא מחיר שאינם נכללים בסכום.</div>` : ''}
+        <div class="field-label">בחירה מהירה</div>
+        <div class="preset-grid">${presetsHtml}</div>
+        <form id="budget-form">
+          <div class="form-group">
+            <label class="field-label">סכום תקציב מותאם אישית (₪)</label>
+            <input id="budget-input" name="budget" type="number" step="any" min="0.01" inputmode="decimal" class="text-input" placeholder="לדוגמה: 300" value="${currBudget ?? ''}" />
+          </div>
+          <div style="font-size:12px; color:#64748b; margin-bottom:12px;">
+            התקציב מסתנכרן בזמן אמת בין שני הטלפונים. מחירים שמסומנים ב-<code>~</code> הם הערכה ממוצעת עד שתעדכן אותם.
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">שמור תקציב</button>
+            ${currBudget ? `<button type="button" class="btn btn-danger" data-action="clear-budget">הסר</button>` : ''}
+          </div>
+        </form>
+      `);
+    }
+
+    function openHouseModal() {
+      openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">🏠 קוד בית משותף</h2>
+          <button type="button" class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+        <div class="code-display">
+          <div style="font-size:12.5px; color:#047857; font-weight:700; margin-bottom:4px;">הקוד הפעיל שלכם</div>
+          <span class="code-value">${esc(state.houseCode)}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button type="button" class="btn btn-whatsapp" data-action="share-house-wa">📲 שלח ב-WhatsApp</button>
+          <button type="button" class="btn btn-soft" data-action="copy-house-code">📋 העתק קוד</button>
+        </div>
+        <hr class="modal-divider" />
+        <div class="form-group">
+          <label class="field-label">הצטרפות לקוד בית קיים</label>
+          <div style="display:flex; gap:8px;">
+            <input id="join-code-input" class="text-input" placeholder="לדוגמה: 5WH47T" style="direction:ltr; text-align:center; text-transform:uppercase; font-weight:700;" />
+            <button type="button" class="btn btn-primary" data-action="join-house-code">התחבר</button>
+          </div>
+        </div>
+        <hr class="modal-divider" />
+        <button type="button" class="btn btn-ghost btn-full btn-sm" data-action="create-new-house">✨ צור קוד בית חדש ונקי</button>
+      `);
+    }
+
+    function openSyncInfoModal() {
+      const isOnline = state.syncStatus === 'online';
+      openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">${isOnline ? '🟢 סנכרון פעיל' : '🟠 סטטוס סנכרון'}</h2>
+          <button type="button" class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+        <p style="margin-top:0; font-size:14.5px; color:#334155;">
+          ${isOnline
+            ? 'האפליקציה מחוברת ל-Firebase ומסנכרנת את הרשימה, המחירים, התקציב והסלים הקבועים בזמן אמת בין שני הטלפונים.'
+            : esc(state.syncErrorDetail || 'כרגע הרשימה נשמרת מקומית בטלפון בלבד.')}
+        </p>
+        <div style="font-size:13px; color:#64748b; background:#f8fafc; padding:10px 12px; border-radius:10px; margin-bottom:14px;">
+          פרויקט Firebase: <strong>${esc(MY_FIREBASE_CONFIG.projectId)}</strong><br/>
+          קוד בית פעיל: <strong>${esc(state.houseCode)}</strong>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" data-action="retry-sync">נסה לסנכרן עכשיו</button>
+      `);
+    }
+
+    function openEditItemModal(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const cleanName = item.name.trim();
+      const savedCustomPrice = Number(state.customPrices[cleanName]) > 0 ? roundMoney(state.customPrices[cleanName]) : null;
+      const defaultEstPrice = Number(DEFAULT_PRICES[cleanName]) > 0 ? roundMoney(DEFAULT_PRICES[cleanName]) : null;
+      const hasExplicitItemPrice = item.price !== null && item.price !== undefined && item.price !== '' && Number(item.price) > 0;
+      const deptOpts = DEPARTMENTS.map(d => `<option value="${d.id}" ${d.id === item.dept ? 'selected' : ''}>${d.icon} ${esc(d.name)}</option>`).join('');
+      const unitList = UNITS.includes(item.unit) ? UNITS : [...UNITS, item.unit];
+      const unitOpts = unitList.map(u => `<option value="${esc(u)}" ${u === item.unit ? 'selected' : ''}>${esc(u)}</option>`).join('');
+
+      let pricePlaceholder = 'לא חובה';
+      let priceHint = '';
+      if (savedCustomPrice !== null) {
+        pricePlaceholder = `שמור: ₪${fmtPrice(savedCustomPrice)}`;
+        priceHint = defaultEstPrice !== null
+          ? `מחיר אישי שמור: ₪${fmtPrice(savedCustomPrice)} (הערכה: ~₪${fmtPrice(defaultEstPrice)})`
+          : `מחיר אישי שמור: ₪${fmtPrice(savedCustomPrice)}`;
+      } else if (defaultEstPrice !== null) {
+        pricePlaceholder = `הערכה: ₪${fmtPrice(defaultEstPrice)}`;
+        priceHint = `מחיר הערכה ממוצע: ~₪${fmtPrice(defaultEstPrice)} (לא יישמר כמחיר קבוע אלא אם תקליד מחיר חדש)`;
+      }
+
+      const canResetPrice = savedCustomPrice !== null || hasExplicitItemPrice;
+
+      openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">✏️ עריכת מוצר ומחיר</h2>
+          <button type="button" class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+        <form id="edit-item-form" data-id="${esc(item.id)}" data-orig-name="${esc(cleanName)}" data-had-price="${hasExplicitItemPrice ? '1' : '0'}">
+          <input type="hidden" name="resetPrice" id="edit-reset-price" value="0" />
+          <div class="form-group">
+            <label class="field-label">שם המוצר</label>
+            <input name="name" class="text-input" value="${esc(item.name)}" required />
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="field-label">כמות</label>
+              <input name="qty" type="number" step="any" min="0.1" inputmode="decimal" class="text-input" value="${esc(item.qty)}" />
+            </div>
+            <div class="form-group">
+              <label class="field-label">יחידה</label>
+              <select name="unit" class="select-input">${unitOpts}</select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="field-label">מחלקה</label>
+              <select name="dept" class="select-input">${deptOpts}</select>
+            </div>
+            <div class="form-group">
+              <label class="field-label">מחיר ליחידה (₪)</label>
+              <input id="edit-price-input" name="price" type="number" step="0.01" min="0" inputmode="decimal" class="text-input" placeholder="${esc(pricePlaceholder)}" value="${hasExplicitItemPrice ? esc(item.price) : ''}" />
+            </div>
+          </div>
+          ${(priceHint || canResetPrice) ? `
+            <div class="price-hint-row">
+              <span id="edit-price-hint">${esc(priceHint)}</span>
+              ${canResetPrice ? `<button type="button" class="link-btn-muted" data-action="reset-custom-price" data-est="${defaultEstPrice ?? ''}">${defaultEstPrice !== null ? '↺ אפס למחיר הערכה' : '↺ אפס מחיר'}</button>` : ''}
+            </div>
+          ` : ''}
+          <label class="checkbox-row" style="margin-bottom:11px;">
+            <input type="checkbox" name="savePriceDefault" checked />
+            <span>שמור מחיר חדש כברירת מחדל לקטלוג לפעמים הבאות</span>
+          </label>
+          <div class="form-group">
+            <label class="field-label">הערה (מותג מועדף, בשל וכו׳)</label>
+            <input name="note" class="text-input" value="${esc(item.note || '')}" placeholder="לא חובה" />
+          </div>
+          <div style="display:flex; gap:8px; margin-top:14px;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">שמור שינויים</button>
+            <button type="button" class="btn btn-danger" data-action="delete-from-modal" data-id="${esc(item.id)}">מחק</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function openAddCatalogModal() {
+      const deptOpts = DEPARTMENTS.map(d => `<option value="${d.id}">${d.icon} ${esc(d.name)}</option>`).join('');
+      openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">➕ הוספת מוצר לקטלוג</h2>
+          <button type="button" class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+        <form id="add-catalog-form">
+          <div class="form-group">
+            <label class="field-label">שם המוצר</label>
+            <input name="name" class="text-input" placeholder="לדוגמה: טחינה הר ברכה" required autofocus />
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="field-label">מחלקה</label>
+              <select name="dept" class="select-input">${deptOpts}</select>
+            </div>
+            <div class="form-group">
+              <label class="field-label">מחיר ליחידה (₪)</label>
+              <input name="price" type="number" step="0.01" min="0" inputmode="decimal" class="text-input" placeholder="לא חובה" />
+            </div>
+          </div>
+          <label class="checkbox-row" style="margin-bottom:14px;">
+            <input type="checkbox" name="addToList" checked />
+            <span>הוסף גם ישירות לרשימת הקניות עכשיו</span>
+          </label>
+          <button type="submit" class="btn btn-primary btn-full">שמור מוצר</button>
+        </form>
+      `);
+    }
+
+    function openSaveBasketModal() {
+      const active = state.items.filter(i => !i.bought);
+      const source = active.length ? active : state.items;
+      if (!source.length) { showToast('הרשימה ריקה — הוסף קודם מוצרים כדי לשמור סל'); return; }
+      const est = getBasketTotal({ items: source });
+      openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">⭐ שמירה כסל קבוע</h2>
+          <button type="button" class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+        <p style="margin:0 0 12px; font-size:13.5px; color:#64748b;">
+          יישמרו <strong>${source.length} מוצרים</strong> בעלות משוערת של <strong dir="ltr">${est.hasEstimated ? '~' : ''}₪${fmtPrice(est.total)}</strong>.
+        </p>
+        <form id="save-basket-form">
+          <div class="form-group">
+            <label class="field-label">שם הסל</label>
+            <input name="name" class="text-input" placeholder="לדוגמה: קנייה שבועית, מנגל..." required autofocus />
+          </div>
+          <div class="form-group">
+            <label class="field-label">תקציב לסל (₪, לא חובה)</label>
+            <input name="budget" type="number" step="any" min="0.01" inputmode="decimal" class="text-input" placeholder="לדוגמה: 250" value="${state.budget ?? ''}" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">שמור סל קבוע</button>
+        </form>
+      `);
+    }
+
+    // Render
+    function renderSummaryAndNav() {
+      document.getElementById('header-house-code').textContent = state.houseCode;
+      const active = state.items.filter(i => !i.bought);
+      const bought = state.items.filter(i => i.bought);
+      const totals = getListTotals();
+
+      const strip = document.getElementById('summary-strip');
+      strip.className = 'summary-strip';
+
+      const countsTxt = `${active.length} לקנייה` + (bought.length ? ` • ${bought.length} בעגלה` : '');
+      const tPrefix = totals.hasEstimated ? '~' : '';
+
+      if (state.budget && state.budget > 0) {
+        const pct = Math.round((totals.total / state.budget) * 100);
+        const clampedPct = Math.min(100, pct);
+        const diff = roundMoney(state.budget - totals.total);
+        if (totals.total > state.budget) strip.classList.add('over');
+        else if (pct >= 80) strip.classList.add('warn');
+
+        const statusMsg = diff >= 0
+          ? (pct >= 80 ? `⚠️ קרוב לתקציב (נותרו ₪${fmtPrice(diff)})` : `נותרו ₪${fmtPrice(diff)} בתקציב`)
+          : `🚨 חריגה של ₪${fmtPrice(-diff)} מהתקציב!`;
+
+        strip.innerHTML = `
+          <div class="summary-row">
+            <span>${countsTxt}</span>
+            <span class="budget-chip">🎯 <span dir="ltr">${tPrefix}₪${fmtPrice(totals.total)} / ₪${fmtPrice(state.budget)}</span></span>
+          </div>
+          <div class="budget-bar-track"><div class="budget-bar-fill" style="width:${clampedPct}%;"></div></div>
+          <div class="budget-sub-row">
+            <span>${statusMsg}</span>
+            <span>לחץ לעריכת תקציב</span>
+          </div>
+        `;
+      } else {
+        strip.innerHTML = `
+          <div class="summary-row">
+            <span>${countsTxt}${totals.total > 0 ? ` • <span dir="ltr">${tPrefix}₪${fmtPrice(totals.total)}</span>` : ''}</span>
+            <span class="budget-chip">🎯 + הגדר תקציב</span>
+          </div>
+        `;
+      }
+
+      const badge = document.getElementById('nav-list-badge');
+      badge.textContent = active.length;
+      badge.classList.toggle('hidden', active.length === 0);
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === state.tab));
+    }
+
+    function renderAutocomplete() {
+      const box = document.getElementById('quick-autocomplete');
+      if (!box) return;
+      const q = state.quickName.trim();
+      if (q.length < 1) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      const nQ = normalizeSearchText(q);
+      const matches = getAllCatalogItems()
+        .filter(c => smartMatch(c.name, q))
+        .sort((a, b) => {
+          const aStarts = normalizeSearchText(a.name).startsWith(nQ) ? 0 : 1;
+          const bStarts = normalizeSearchText(b.name).startsWith(nQ) ? 0 : 1;
+          return aStarts - bStarts;
+        })
+        .slice(0, 6);
+      if (!matches.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      box.innerHTML = matches.map(m => {
+        const d = getDeptInfo(m.dept);
+        const eff = getEffectivePrice(m.name);
+        const pTxt = eff.value !== null ? `${eff.isEstimated ? '~' : ''}₪${fmtPrice(eff.value)}` : '';
+        return `
+          <button type="button" class="autocomplete-item" data-action="pick-autocomplete" data-name="${esc(m.name)}" data-dept="${esc(m.dept)}">
+            <span>${esc(m.name)}</span>
+            <span class="autocomplete-meta">
+              ${pTxt ? `<span class="autocomplete-price">${pTxt}</span>` : ''}
+              <span class="autocomplete-dept">${d.icon} ${esc(d.name)}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+      box.classList.remove('hidden');
+    }
+
+    function renderItemCard(item) {
+      const eff = getEffectivePrice(item.name, item.price);
+      const qty = roundQty(item.qty || 1);
+      const unitTxt = item.unit && item.unit !== 'יח׳' ? `${qty} ${esc(item.unit)}` : '';
+      let pricePill = '';
+      if (eff.value !== null) {
+        const line = roundMoney(eff.value * qty);
+        const prefix = eff.isEstimated ? '~' : '';
+        const detail = qty !== 1 ? ` <span dir="ltr">(${fmtPrice(eff.value)}×${qty})</span>` : '';
+        pricePill = `<span class="meta-pill meta-price ${eff.isEstimated ? 'est' : ''}"><span dir="ltr">${prefix}₪${fmtPrice(line)}</span>${detail}</span>`;
+      }
+      const notePill = item.note ? `<span class="meta-pill">📝 ${esc(item.note)}</span>` : '';
+
+      return `
+        <div class="item-card ${item.bought ? 'bought' : ''}">
+          <button type="button" class="check-btn" data-action="toggle-bought" data-id="${esc(item.id)}" aria-label="סמן כנקנה">${item.bought ? '✓' : ''}</button>
+          <div class="item-main" data-action="toggle-bought" data-id="${esc(item.id)}">
+            <div class="item-name">${esc(item.name)}</div>
+            ${(pricePill || notePill || unitTxt) ? `
+              <div class="item-meta">
+                ${unitTxt ? `<span class="meta-pill">${unitTxt}</span>` : ''}
+                ${pricePill}
+                ${notePill}
+              </div>
+            ` : ''}
+          </div>
+          ${!item.bought ? `
+            <div class="qty-controls">
+              <button type="button" class="qty-btn" data-action="qty-inc" data-id="${esc(item.id)}" aria-label="הגדל כמות">+</button>
+              <span class="qty-val">${esc(qty)}</span>
+              <button type="button" class="qty-btn" data-action="qty-dec" data-id="${esc(item.id)}" aria-label="הקטן כמות">−</button>
+            </div>
+          ` : ''}
+          <div class="item-actions">
+            <button type="button" class="icon-btn" data-action="open-edit-item" data-id="${esc(item.id)}" aria-label="ערוך">✏️</button>
+            <button type="button" class="icon-btn del" data-action="delete-item" data-id="${esc(item.id)}" aria-label="מחק">🗑️</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderListTab() {
+      const active = state.items.filter(i => !i.bought);
+      const bought = state.items.filter(i => i.bought);
+      const deptOpts = DEPARTMENTS.map(d => `<option value="${d.id}" ${d.id === state.quickDept ? 'selected' : ''}>${d.icon} ${esc(d.name)}</option>`).join('');
+      const unitOpts = UNITS.map(u => `<option value="${esc(u)}" ${u === state.quickUnit ? 'selected' : ''}>${esc(u)}</option>`).join('');
+      const quickPricePlaceholder = getQuickPricePlaceholder(state.quickName);
+
+      let activeHtml = '';
+      if (!active.length && !bought.length) {
+        activeHtml = `
+          <div class="empty-state">
+            <div class="empty-emoji">🛒</div>
+            <h3 class="empty-title">הרשימה שלכם ריקה</h3>
+            <p class="empty-desc">הוסיפו מוצרים למעלה, בחרו בקלות מהקטלוג או טענו סל קבוע.</p>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" data-action="switch-tab" data-tab="catalog">📦 לקטלוג המוצרים</button>
+              <button type="button" class="btn btn-soft btn-sm" data-action="switch-tab" data-tab="baskets">⭐ טען סל קבוע</button>
+            </div>
+          </div>
+        `;
+      } else {
+        for (const d of DEPARTMENTS) {
+          const group = active.filter(i => i.dept === d.id);
+          if (!group.length) continue;
+          activeHtml += `
+            <section class="dept-group">
+              <div class="dept-header">
+                <span>${d.icon} ${esc(d.name)}</span>
+                <span class="dept-count">${group.length}</span>
+              </div>
+              ${group.map(renderItemCard).join('')}
+            </section>
+          `;
+        }
+      }
+
+      const boughtHtml = bought.length ? `
+        <section class="bought-section">
+          <div class="bought-header" style="flex-wrap:wrap;">
+            <span class="bought-title">✅ בעגלה (${bought.length})</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft btn-sm" data-action="reset-bought">↺ אפס סבב קניות</button>
+              <button type="button" class="btn btn-danger btn-sm" data-action="clear-bought">נקה פריטים שנקנו</button>
+            </div>
+          </div>
+          ${bought.map(renderItemCard).join('')}
+        </section>
+      ` : '';
+
+      const toolbarHtml = state.items.length ? `
+        <div class="list-toolbar">
+          <button type="button" class="btn btn-soft btn-sm" data-action="open-save-basket">⭐ שמור כסל קבוע</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="share-list-text">📲 שתף רשימה כטקסט</button>
+          <button type="button" class="btn btn-danger btn-sm" data-action="reset-bought">↺ אפס סבב קניות</button>
+        </div>
+      ` : '';
+
+      return `
+        <div class="card quick-add-box">
+          <form id="quick-add-form">
+            <div class="quick-add-row">
+              <div class="input-wrap">
+                <input id="quick-name-input" class="text-input" placeholder="הוסיפו מוצר (למשל: חלב, מלפפונים...)" value="${esc(state.quickName)}" autocomplete="off" />
+                <div id="quick-autocomplete" class="autocomplete-list hidden"></div>
+              </div>
+              <button type="submit" class="btn btn-primary">הוסף</button>
+            </div>
+            <div class="quick-options-toggle">
+              <button type="button" class="link-btn" data-action="toggle-quick-extra">
+                ${state.quickExpanded ? '▲ הסתר אפשרויות נוספות' : '▼ כמות, מחלקה ומחיר'}
+              </button>
+              <button type="button" class="link-btn" data-action="open-budget-modal">
+                ${state.budget ? `🎯 תקציב: ₪${fmtPrice(state.budget)}` : '🎯 הגדר תקציב'}
+              </button>
+            </div>
+            ${state.quickExpanded ? `
+              <div class="quick-extra">
+                <div>
+                  <label class="field-label">מחלקה</label>
+                  <select id="quick-dept-select" class="select-input">${deptOpts}</select>
+                </div>
+                <div>
+                  <label class="field-label">מחיר ליחידה (₪)</label>
+                  <input id="quick-price-input" type="number" step="0.01" min="0" inputmode="decimal" class="text-input" placeholder="${esc(quickPricePlaceholder)}" value="${esc(state.quickPrice)}" />
+                </div>
+                <div>
+                  <label class="field-label">כמות</label>
+                  <input id="quick-qty-input" type="number" step="any" min="0.1" inputmode="decimal" class="text-input" value="${esc(state.quickQty)}" />
+                </div>
+                <div>
+                  <label class="field-label">יחידה</label>
+                  <select id="quick-unit-select" class="select-input">${unitOpts}</select>
+                </div>
+                <label class="checkbox-row full-span">
+                  <input type="checkbox" id="quick-save-cat" ${state.quickSaveToCatalog ? 'checked' : ''} />
+                  <span>שמור מוצר ומחיר חדש בקטלוג לפעם הבאה</span>
+                </label>
+              </div>
+            ` : ''}
+          </form>
+        </div>
+        ${toolbarHtml}
+        ${activeHtml}
+        ${boughtHtml}
+      `;
+    }
+
+    function renderCatalogTab() {
+      const q = state.catalogSearch.trim();
+      const allItems = getAllCatalogItems();
+      const activeCounts = {};
+      for (const it of state.items) {
+        if (!it.bought) activeCounts[it.name.trim()] = roundQty((activeCounts[it.name.trim()] || 0) + (Number(it.qty) || 1));
+      }
+
+      const pillsHtml = `
+        <div class="dept-pills">
+          <button type="button" class="dept-pill ${state.catalogFilterDept === 'all' ? 'active' : ''}" data-action="filter-cat-dept" data-dept="all">הכל</button>
+          ${DEPARTMENTS.map(d => `<button type="button" class="dept-pill ${state.catalogFilterDept === d.id ? 'active' : ''}" data-action="filter-cat-dept" data-dept="${d.id}">${d.icon} ${esc(d.name)}</button>`).join('')}
+        </div>
+      `;
+
+      const visibleDepts = state.catalogFilterDept === 'all' ? DEPARTMENTS : DEPARTMENTS.filter(d => d.id === state.catalogFilterDept);
+      let sectionsHtml = '';
+
+      for (const d of visibleDepts) {
+        const deptItems = allItems.filter(i => i.dept === d.id && (!q || smartMatch(i.name, q)));
+        if (!deptItems.length) continue;
+        const isOpen = !state.catalogAccordion || Boolean(q) || state.catalogFilterDept !== 'all' || Boolean(state.openDepts[d.id]);
+
+        sectionsHtml += `
+          <div class="catalog-dept-card">
+            <button type="button" class="catalog-dept-head" data-action="toggle-dept" data-dept="${d.id}">
+              <span class="head-left">
+                <span>${d.icon}</span>
+                <span>${esc(d.name)}</span>
+                <span class="dept-count">${deptItems.length}</span>
+              </span>
+              ${state.catalogAccordion && !q && state.catalogFilterDept === 'all' ? `<span style="color:#64748b; font-size:13px;">${isOpen ? '▲' : '▼'}</span>` : ''}
+            </button>
+            ${isOpen ? `
+              <div class="catalog-grid">
+                ${deptItems.map(item => {
+                  const count = activeCounts[item.name.trim()] || 0;
+                  const eff = getEffectivePrice(item.name);
+                  const unit = getDefaultUnit(item.name);
+                  const unitLabel = unit !== 'יח׳' ? ` / ${esc(unit)}` : '';
+                  const priceHtml = eff.value !== null
+                    ? `<span class="cat-chip-price ${eff.isEstimated ? '' : 'custom'}"><span dir="ltr">${eff.isEstimated ? '~' : ''}₪${fmtPrice(eff.value)}</span>${unitLabel}</span>`
+                    : '';
+                  return `
+                    <div class="cat-chip ${count > 0 ? 'in-list' : ''}" data-action="add-from-catalog" data-name="${esc(item.name)}" data-dept="${esc(item.dept)}">
+                      <span class="cat-chip-info">
+                        <span class="cat-chip-name">${esc(item.name)}</span>
+                        ${priceHtml}
+                      </span>
+                      <span style="display:flex; align-items:center; gap:4px;">
+                        ${item.custom ? `<button type="button" class="cat-del-btn" data-action="delete-custom-cat" data-id="${esc(item.id)}" title="מחק מהקטלוג">✕</button>` : ''}
+                        ${count > 0 ? `
+                        <span class="cat-qty-controls">
+                          <button type="button" class="cat-qty-btn" data-action="cat-qty-inc" data-name="${esc(item.name)}" data-dept="${esc(item.dept)}" aria-label="הגדל כמות">+</button>
+                          <span class="cat-qty-val">${count}</span>
+                          <button type="button" class="cat-qty-btn dec" data-action="cat-qty-dec" data-name="${esc(item.name)}" aria-label="הקטן כמות">−</button>
+                        </span>` : `<span class="cat-chip-add">+</span>`}
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (!sectionsHtml) {
+        sectionsHtml = `
+          <div class="empty-state">
+            <div class="empty-emoji">🔍</div>
+            <h3 class="empty-title">לא נמצא "${esc(q)}" בקטלוג</h3>
+            <p class="empty-desc">אפשר להוסיף אותו ידנית עכשיו והוא יישמר בקטלוג שלכם.</p>
+            <button type="button" class="btn btn-primary btn-sm" data-action="quick-add-missing" data-name="${esc(q)}">➕ הוסף "${esc(q)}" לרשימה ולקטלוג</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card catalog-top">
+          <input id="catalog-search-input" class="text-input" placeholder="🔎 חיפוש מהיר בקטלוג (350+ מוצרים ומחירים)..." value="${esc(state.catalogSearch)}" />
+          <div class="price-note-banner">💡 מחירים עם <strong>~</strong> הם הערכה ממוצעת ברשתות שיווק בישראל (ביצים לפי חבילת 12). עריכת מחיר ברשימה שומרת אותו כמחיר הקבוע שלכם.</div>
+          <div class="catalog-controls">
+            <button type="button" class="btn btn-primary btn-sm" data-action="open-add-catalog">➕ מוצר חדש לקטלוג</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="toggle-accordion-mode">${state.catalogAccordion ? '📂 פתח את כל המחלקות' : '📁 כווץ לאקורדיון'}</button>
+          </div>
+        </div>
+        ${pillsHtml}
+        ${sectionsHtml}
+      `;
+    }
+
+    function renderBasketsTab() {
+      const basketsHtml = state.baskets.length ? state.baskets.map(b => {
+        const est = getBasketTotal(b);
+        const overBudget = typeof b.budget === 'number' && b.budget > 0 && est.total > b.budget;
+        return `
+          <div class="basket-card">
+            <div class="basket-top">
+              <div>
+                <h3 class="basket-name">⭐ ${esc(b.name)}</h3>
+                <div class="basket-sub">
+                  <span>${b.items.length} מוצרים</span>
+                  ${est.total > 0 ? `<span class="basket-price-pill">${est.hasEstimated ? '~' : ''}₪${fmtPrice(est.total)}</span>` : ''}
+                  ${(typeof b.budget === 'number' && b.budget > 0) ? `<span class="basket-budget-pill ${overBudget ? 'over' : ''}">תקציב: ₪${fmtPrice(b.budget)}</span>` : ''}
+                </div>
+              </div>
+              <button type="button" class="icon-btn del" data-action="delete-basket" data-id="${esc(b.id)}" aria-label="מחק סל">🗑️</button>
+            </div>
+            <div class="basket-tags">
+              ${b.items.map(it => `<span class="basket-tag">${esc(it.name)}${it.qty > 1 ? ' ×' + it.qty : ''}</span>`).join('')}
+            </div>
+            <div class="basket-actions">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-action="load-basket" data-id="${esc(b.id)}">🛒 טען לרשימה (מיזוג חכם)</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `
+        <div class="empty-state">
+          <div class="empty-emoji">⭐</div>
+          <h3 class="empty-title">אין עדיין סלים קבועים</h3>
+          <p class="empty-desc">שמרו את רשימת הקניות השבועית שלכם פעם אחת וטענו אותה בלחיצה.</p>
+        </div>
+      `;
+
+      return `
+        <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:800; font-size:15.5px;">סלים קבועים</div>
+            <div style="font-size:12.5px; color:#64748b;">כולל עלות משוערת ואפשרות לתקציב לכל סל</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-save-basket">➕ שמור רשימה כסל</button>
+        </div>
+        ${basketsHtml}
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('app-root');
+      const activeEl = document.activeElement;
+      const focusedId = activeEl && (activeEl.id === 'quick-name-input' || activeEl.id === 'catalog-search-input') ? activeEl.id : null;
+      const selStart = focusedId ? activeEl.selectionStart : null;
+
+      if (state.tab === 'list') root.innerHTML = renderListTab();
+      else if (state.tab === 'catalog') root.innerHTML = renderCatalogTab();
+      else root.innerHTML = renderBasketsTab();
+
+      renderSummaryAndNav();
+
+      if (focusedId) {
+        const el = document.getElementById(focusedId);
+        if (el) {
+          el.focus();
+          if (selStart !== null) { try { el.setSelectionRange(selStart, selStart); } catch (_) {} }
+        }
+      }
+      if (state.tab === 'list') renderAutocomplete();
+    }
+
+    // Events
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const backdrop = document.getElementById('modal-backdrop');
+        if (backdrop && !backdrop.classList.contains('hidden')) closeModal();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-action]');
+      if (!target) {
+        const auto = document.getElementById('quick-autocomplete');
+        if (auto && !e.target.closest('.input-wrap')) auto.classList.add('hidden');
+        return;
+      }
+
+      switch (target.dataset.action) {
+        case 'switch-tab':
+          state.tab = target.dataset.tab;
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          break;
+        case 'open-budget-modal': openBudgetModal(); break;
+        case 'pick-budget-preset': {
+          const inp = document.getElementById('budget-input');
+          if (inp) inp.value = target.dataset.amount;
+          document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b === target));
+          break;
+        }
+        case 'clear-budget':
+          state.budget = null;
+          closeModal();
+          pushToCloud();
+          render();
+          showToast('התקציב הוסר');
+          break;
+        case 'open-house-modal': openHouseModal(); break;
+        case 'open-sync-info': openSyncInfoModal(); break;
+        case 'close-modal': closeModal(); break;
+        case 'close-modal-backdrop': if (e.target.id === 'modal-backdrop') closeModal(); break;
+        case 'share-house-wa': shareHouseWhatsapp(); break;
+        case 'copy-house-code':
+          navigator.clipboard?.writeText(state.houseCode)
+            .then(() => showToast(`הקוד ${state.houseCode} הועתק`))
+            .catch(() => showToast(`הקוד שלכם: ${state.houseCode}`));
+          break;
+        case 'join-house-code': {
+          const inp = document.getElementById('join-code-input');
+          if (inp) switchHouseCode(inp.value);
+          break;
+        }
+        case 'create-new-house': switchHouseCode(generateHouseCode()); break;
+        case 'retry-sync': closeModal(); subscribeToHouse(state.houseCode); pushToCloud(true); break;
+        case 'toggle-quick-extra': state.quickExpanded = !state.quickExpanded; render(); break;
+        case 'pick-autocomplete':
+          addOrIncrementItem({
+            name: target.dataset.name,
+            dept: target.dataset.dept,
+            qty: state.quickQty,
+            unit: state.quickExpanded ? state.quickUnit : getDefaultUnit(target.dataset.name),
+            price: state.quickPrice,
+            savePriceToCatalog: !state.quickExpanded || state.quickSaveToCatalog
+          });
+          state.quickName = ''; state.quickPrice = ''; state.quickQty = 1; state.quickUnit = 'יח׳'; state.quickExpanded = false;
+          render();
+          break;
+        case 'toggle-bought': toggleBought(target.dataset.id); break;
+        case 'qty-inc': changeQty(target.dataset.id, 1); break;
+        case 'qty-dec': changeQty(target.dataset.id, -1); break;
+        case 'delete-item': deleteItem(target.dataset.id); break;
+        case 'delete-from-modal': closeModal(); deleteItem(target.dataset.id); break;
+        case 'open-edit-item': openEditItemModal(target.dataset.id); break;
+        case 'reset-custom-price': {
+          const priceInp = document.getElementById('edit-price-input');
+          const resetFlag = document.getElementById('edit-reset-price');
+          const hintEl = document.getElementById('edit-price-hint');
+          const estVal = target.dataset.est;
+          if (priceInp) {
+            priceInp.value = '';
+            priceInp.placeholder = estVal ? `הערכה: ₪${fmtPrice(estVal)}` : 'לא חובה';
+          }
+          if (resetFlag) resetFlag.value = '1';
+          if (hintEl) hintEl.textContent = estVal ? `יאופס למחיר הערכה (~₪${fmtPrice(estVal)}) בלחיצה על שמור` : 'המחיר יאופס בלחיצה על שמור';
+          target.style.display = 'none';
+          break;
+        }
+        case 'reset-bought': resetBoughtItems(); break;
+        case 'clear-bought': clearBoughtItems(); break;
+        case 'undo': undoLast(); break;
+        case 'share-list-text': shareListAsText(); break;
+        case 'open-save-basket': openSaveBasketModal(); break;
+        case 'open-add-catalog': openAddCatalogModal(); break;
+        case 'filter-cat-dept': state.catalogFilterDept = target.dataset.dept; render(); break;
+        case 'toggle-dept': {
+          const d = target.dataset.dept;
+          if (state.catalogAccordion && !state.catalogSearch.trim() && state.catalogFilterDept === 'all') {
+            state.openDepts[d] = !state.openDepts[d];
+            render();
+          }
+          break;
+        }
+        case 'toggle-accordion-mode': state.catalogAccordion = !state.catalogAccordion; render(); break;
+        case 'add-from-catalog':
+          if (e.target.closest('[data-action="delete-custom-cat"]') || e.target.closest('.cat-qty-controls')) return;
+          addOrIncrementItem({ name: target.dataset.name, dept: target.dataset.dept, unit: getDefaultUnit(target.dataset.name) });
+          showToast(`"${target.dataset.name}" נוסף לרשימה`);
+          break;
+        case 'cat-qty-inc':
+          e.stopPropagation();
+          addOrIncrementItem({ name: target.dataset.name, dept: target.dataset.dept, unit: getDefaultUnit(target.dataset.name) });
+          break;
+        case 'cat-qty-dec': {
+          e.stopPropagation();
+          const name = String(target.dataset.name || '').trim();
+          const existing = state.items.find(i => !i.bought && i.name.trim() === name);
+          if (existing) changeQty(existing.id, -1);
+          break;
+        }
+        case 'delete-custom-cat':
+          e.stopPropagation();
+          state.customCatalog = state.customCatalog.filter(c => c.id !== target.dataset.id);
+          pushToCloud(); render(); showToast('המוצר הוסר מהקטלוג האישי');
+          break;
+        case 'quick-add-missing': {
+          const name = target.dataset.name;
+          addOrIncrementItem({ name, dept: 'general', saveToCatalog: true });
+          state.catalogSearch = '';
+          showToast(`"${name}" נוסף לרשימה ולקטלוג`);
+          break;
+        }
+        case 'load-basket': loadBasketSmartMerge(target.dataset.id); break;
+        case 'delete-basket': {
+          const b = state.baskets.find(x => x.id === target.dataset.id);
+          if (b && confirm(`למחוק את הסל "${b.name}"?`)) {
+            state.baskets = state.baskets.filter(x => x.id !== target.dataset.id);
+            pushToCloud(); render(); showToast('הסל נמחק');
+          }
+          break;
+        }
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'quick-name-input') {
+        state.quickName = e.target.value;
+        const clean = state.quickName.trim();
+        const autoDept = findCatalogDept(clean);
+        if (autoDept) {
+          state.quickDept = autoDept;
+          const deptSel = document.getElementById('quick-dept-select');
+          if (deptSel) deptSel.value = autoDept;
+          const autoUnit = getDefaultUnit(clean);
+          state.quickUnit = autoUnit;
+          const unitSel = document.getElementById('quick-unit-select');
+          if (unitSel) unitSel.value = autoUnit;
+        }
+        const priceInp = document.getElementById('quick-price-input');
+        if (priceInp) priceInp.placeholder = getQuickPricePlaceholder(clean);
+        renderAutocomplete();
+      } else if (e.target.id === 'catalog-search-input') {
+        state.catalogSearch = e.target.value; render();
+      } else if (e.target.id === 'quick-price-input') {
+        state.quickPrice = e.target.value;
+      } else if (e.target.id === 'quick-qty-input') {
+        state.quickQty = Number(e.target.value) || 1;
+      } else if (e.target.id === 'edit-price-input') {
+        const resetFlag = document.getElementById('edit-reset-price');
+        if (resetFlag && e.target.value.trim() !== '') resetFlag.value = '0';
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'quick-dept-select') state.quickDept = e.target.value;
+      else if (e.target.id === 'quick-unit-select') state.quickUnit = e.target.value;
+      else if (e.target.id === 'quick-save-cat') state.quickSaveToCatalog = e.target.checked;
+    });
+
+    document.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (e.target.id === 'quick-add-form') {
+        const name = state.quickName.trim();
+        if (!name) return;
+        const autoDept = findCatalogDept(name);
+        addOrIncrementItem({
+          name,
+          dept: state.quickExpanded ? state.quickDept : (autoDept || 'general'),
+          qty: state.quickQty,
+          unit: state.quickExpanded ? state.quickUnit : getDefaultUnit(name),
+          price: state.quickPrice,
+          saveToCatalog: state.quickSaveToCatalog,
+          savePriceToCatalog: !state.quickExpanded || state.quickSaveToCatalog
+        });
+        state.quickName = ''; state.quickPrice = ''; state.quickQty = 1; state.quickUnit = 'יח׳'; state.quickExpanded = false;
+        render(); return;
+      }
+
+      if (e.target.id === 'budget-form') {
+        const fd = new FormData(e.target);
+        const val = Number(fd.get('budget'));
+        if (!val || val <= 0) { state.budget = null; showToast('התקציב הוסר'); }
+        else { state.budget = roundMoney(val); showToast(`התקציב עודכן ל-₪${fmtPrice(state.budget)}`); }
+        closeModal(); pushToCloud(); render(); return;
+      }
+
+      if (e.target.id === 'edit-item-form') {
+        const item = state.items.find(i => i.id === e.target.dataset.id);
+        if (!item) return;
+        const prevTotal = getListTotals().total;
+        const origName = e.target.dataset.origName || item.name.trim();
+        const hadPrice = e.target.dataset.hadPrice === '1';
+        const fd = new FormData(e.target);
+        const newName = String(fd.get('name') || '').trim() || item.name;
+        item.name = newName;
+        item.qty = Math.max(0.1, roundQty(fd.get('qty') || 1));
+        item.unit = String(fd.get('unit') || 'יח׳');
+        item.dept = String(fd.get('dept') || 'general');
+
+        const pRaw = String(fd.get('price') ?? '').trim();
+        const resetRequested = fd.get('resetPrice') === '1';
+        const saveDefault = fd.get('savePriceDefault') === 'on';
+        const pNum = pRaw !== '' && !isNaN(Number(pRaw)) && Number(pRaw) > 0 ? roundMoney(pRaw) : null;
+
+        if (pNum !== null) {
+          item.price = pNum;
+          if (saveDefault) state.customPrices[newName] = pNum;
+        } else if (resetRequested || (pRaw === '' && hadPrice)) {
+          item.price = null;
+          if (resetRequested || saveDefault) {
+            delete state.customPrices[origName];
+            delete state.customPrices[newName];
+          }
+        }
+
+        item.note = String(fd.get('note') || '').trim();
+        closeModal(); pushToCloud(); render(); showToast(resetRequested ? 'המוצר עודכן והמחיר אופס' : 'המוצר והמחיר עודכנו');
+        checkBudgetAlert(prevTotal);
+        return;
+      }
+
+      if (e.target.id === 'add-catalog-form') {
+        const fd = new FormData(e.target);
+        const name = String(fd.get('name') || '').trim();
+        const dept = String(fd.get('dept') || 'general');
+        const pRaw = String(fd.get('price') ?? '').trim();
+        const pNum = pRaw !== '' && !isNaN(Number(pRaw)) && Number(pRaw) > 0 ? roundMoney(pRaw) : '';
+        if (!name) return;
+        if (!getAllCatalogItems().some(c => c.name.trim() === name)) state.customCatalog.push({ id: uid(), name, dept });
+        if (pNum !== '') state.customPrices[name] = pNum;
+        closeModal();
+        if (fd.get('addToList') === 'on') {
+          addOrIncrementItem({ name, dept, price: pNum });
+          showToast(`"${name}" נשמר בקטלוג ונוסף לרשימה`);
+        } else {
+          pushToCloud(); render(); showToast(`"${name}" נוסף לקטלוג`);
+        }
+        return;
+      }
+
+      if (e.target.id === 'save-basket-form') {
+        const fd = new FormData(e.target);
+        const name = String(fd.get('name') || '').trim();
+        if (!name) return;
+        const bRaw = String(fd.get('budget') ?? '').trim();
+        const bNum = bRaw !== '' && !isNaN(Number(bRaw)) && Number(bRaw) > 0 ? roundMoney(bRaw) : null;
+        const active = state.items.filter(i => !i.bought);
+        const source = active.length ? active : state.items;
+        state.baskets.unshift({
+          id: uid(),
+          name,
+          budget: bNum,
+          items: source.map(i => ({ name: i.name, dept: i.dept, qty: i.qty, unit: i.unit, price: i.price ?? null, note: i.note || '' }))
+        });
+        closeModal(); pushToCloud(); render(); showToast(`הסל "${name}" נשמר בהצלחה`);
+      }
+    });
+
+    render();
+    if (initHouse.joinedFromLink) showToast(`התחברת אוטומטית לבית ${state.houseCode} 🎉`);
+    initFirebase();
+  </script>
+</body>
+</html>
